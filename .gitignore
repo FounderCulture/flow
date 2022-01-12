@@ -1,0 +1,12 @@
+env/
+**__pycache__**
+proto/generated**
+pyrobuf_generated.egg-info**
+build/**
+*.so
+*.o
+.DS_Store
+tags
+jupyter/.log
+jupyter/output/**
+jupyter/.ipynb_checkpoints/**
