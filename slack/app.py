@@ -1,18 +1,44 @@
 import os
 # Use the package we installed
+import random
 from slack_bolt import App
+from slack_bolt.adapter.socket_mode import SocketModeHandler
+
 
 # Initializes your app with your bot token and signing secret
-app = App(
-    token=os.environ.get("SLACK_BOT_TOKEN"),
-    signing_secret=os.environ.get("SLACK_SIGNING_SECRET")
-)
+# app = App(
+#     token=os.environ.get("SLACK_BOT_TOKEN"),
+#     signing_secret=os.environ.get("SLACK_SIGNING_SECRET")
+# )
+
+# Install the Slack app and get xoxb- token in advance
+app = App(token=os.environ["SLACK_BOT_TOKEN"])
 
 # This will match any message that contains 👋
 @app.message(":wave:")
 def say_hello(message, say):
     user = message['user']
     say(f"Hi there, <@{user}>!")
+
+@app.command("/hello-socket-mode")
+def hello_command(ack, body):
+    user_id = body["user_id"]
+    ack(f"Hi, <@{user_id}>!")
+
+def _load_checkin_questions():
+    checkin_questions_file = os.path.expanduser('~/projects/smartcontext/flow/slack/checkin_questions.txt')
+    with open(checkin_questions_file, 'r') as fid:
+        checkin_questions = [line for line in fid]
+
+    return checkin_questions
+
+
+
+@app.event("app_mention")
+def event_test(say):
+    checkin_questions = _load_checkin_questions()
+    picked_question = random.choice(checkin_questions)
+    say(f"Hi there! Check in question is: {picked_question}")
 
 @app.event("app_home_opened")
 def update_home_tab(client, event, logger):
@@ -71,4 +97,4 @@ def update_home_tab(client, event, logger):
 
 # Start your app
 if __name__ == "__main__":
-    app.start(port=int(os.environ.get("PORT", 3000)))
+    SocketModeHandler(app, os.environ["SLACK_APP_TOKEN"]).start()
