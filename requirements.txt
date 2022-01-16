@@ -36,3 +36,4 @@ torch
 pivottablejs
 six~=1.15.0
 cachetools>=4.0
+slack_bolt
