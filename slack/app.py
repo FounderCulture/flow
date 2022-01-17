@@ -7,23 +7,47 @@ import random
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
+from tinydb import TinyDB, Query
+
 import sys
 
 sys.path.insert(0, os.path.expanduser('~/projects/'))
 
-from smartcontext.flow.notion.client import NotionClient
-
-# Initializes your app with your bot token and signing secret
-# app = App(
-#     token=os.environ.get("SLACK_BOT_TOKEN"),
-#     signing_secret=os.environ.get("SLACK_SIGNING_SECRET")
-# )
-
-# Install the Slack app and get xoxb- token in advance
+from smartcontext.flow.notion.client import NotionClient, get_database_id_from_url
 
 app = App(token=os.environ["SLACK_BOT_TOKEN"])
 
-notion_client = NotionClient(api_key=os.environ['NOTION_API_KEY'])
+_SINGLETONS = {}
+
+
+def get_app_id():
+    return os.environ['SLACK_BOT_TOKEN'] + '|' + os.environ['SLACK_APP_TOKEN']
+
+
+def get_app_config_dir():
+    base = os.path.expanduser('~/projects/smartcontext/app_config/')
+    app_config_dir = os.path.join(base, get_app_id())
+    from pathlib import Path
+    Path(app_config_dir).mkdir(parents=True, exist_ok=True)
+    return app_config_dir
+
+
+def _get_singleton(key, constructor):
+    if key not in _SINGLETONS:
+        _SINGLETONS[key] = constructor()
+    return _SINGLETONS[key]
+
+
+def get_notion_client_singleton():
+    return _get_singleton(
+        'NOTION_CLIENT',
+        lambda: NotionClient(api_key=os.environ['NOTION_API_KEY']))
+
+
+def get_notion_meta_singleton():
+    return _get_singleton(
+        'NOTION_META_DB',
+        lambda: TinyDB(os.path.join(get_app_config_dir(), 'notion_meta.json')))
 
 
 # This will match any message that contains 👋
@@ -40,7 +64,8 @@ def hello_command(ack, body):
 
 
 def _load_checkin_questions():
-    checkin_questions_file = os.path.expanduser('~/projects/smartcontext/flow/slack/checkin_questions.txt')
+    checkin_questions_file = os.path.expanduser(
+        '~/projects/smartcontext/flow/slack/checkin_questions.txt')
     with open(checkin_questions_file, 'r') as fid:
         checkin_questions = [line for line in fid]
 
@@ -53,47 +78,82 @@ def _help_message():
   - help: print this help message.
   - checkin: give you a checkin question.
   - meeting: create a meeting note in notion
+  - database <URL>: update the meeting note database URL.
 '''
 
 
 def get_part_of_day(h):
-    return (
-        "morning"
-        if 5 <= h <= 11
-        else "afternoon"
-        if 12 <= h <= 17
-        else "evening"
-        if 18 <= h <= 22
-        else "night"
-    )
+    return ("morning" if 5 <= h <= 11 else "afternoon"
+            if 12 <= h <= 17 else "evening" if 18 <= h <= 22 else "night")
+
+
+def _handle_meeting(say, event, logger, params):
+    today = date.today()
+    date_str = today.strftime("%B-%d-%Y Sync")
+    time_range_str = get_part_of_day(datetime.now().hour)
+    title = f'{date_str} {time_range_str} Sync'
+
+    notion_meta = get_notion_meta_singleton()
+    NotionQuery = Query()
+    notion_db_id = notion_meta.search(NotionQuery.type == 'db_id')
+    if not notion_db_id:
+        say('I have not found any notion DB. Do you want to configure for one?'
+            'If so, please use `database <url>` to update database url.')
+        return
+    else:
+        notion_db_id = notion_db_id[0]['id']
+
+    try:
+
+        response = get_notion_client_singleton().create_page(notion_db_id,
+                                                             title=title,
+                                                             properties=None,
+                                                             children=None)
+        notion_url = response['url']
+        checkin_questions = _load_checkin_questions()
+        picked_question = random.choice(checkin_questions)
+        say(f"""Hi there! Here are some instructions for your meetings:
+            - I have created a notion meeting note for you: {notion_url}
+            - Please start your meeting with this checkin question: {picked_question}
+        """)
+    except Exception as e:
+        logger.error(f'Found an error when creating Notion page: {e}')
+        say(f'Hi, we cannot create notion page. Mostly likely you have not shared your meeting databse with the notion'
+            ' app yet. You could follow instruction here: '
+            'https://www.notion.so/How-to-set-up-the-FlowBot-to-a-new-slack-workspace-3b1e9565c20c4bccaca4a5d7c87edada#02f43f6c54c545a597d6cd1c3f13a693'
+            )
 
 
 @app.event("app_mention")
 def event_test(say, event, logger):
     message_text = event['text']
     message_text = re.sub(r'<@U[A-Za-z0-9]+>', '', message_text)
-    message_text = message_text.strip()
+    message_text = message_text.lower().strip()
     if message_text == '' or message_text == 'help':
         say(_help_message())
         return
+    message_tokens = message_text.split()
+    cmd = message_tokens[0]
+    params = message_tokens[1:] if len(message_tokens) > 1 else None
 
-    if message_text == 'checkin':
+    if cmd == 'checkin':
         checkin_questions = _load_checkin_questions()
         picked_question = random.choice(checkin_questions)
         say(f"Hi there! Check in question is: \n    {picked_question}")
-    elif message_text == 'meeting':
-        today = date.today()
-        date_str = today.strftime("%B-%d-%Y Sync")
-        time_range_str = get_part_of_day(datetime.now().hour)
-        title = f'{date_str} {time_range_str} Sync'
-        response = notion_client.create_page(os.environ['NOTION_DB_ID'], title=title, properties=None, children=None)
-        notion_url = response['url']
-        checkin_questions = _load_checkin_questions()
-        picked_question = random.choice(checkin_questions)
-        say(f"""Hi there! Here are some instructions for your meetings:
-    - I have created a notion meeting note for you: {notion_url}
-    - Please start your meeting with this checkin question: {picked_question}
-""")
+    elif cmd == 'meeting':
+        _handle_meeting(say, event, logger, params)
+    elif cmd == 'database':
+        notion_db_id = get_database_id_from_url(params[0])
+        notion_meta = get_notion_meta_singleton()
+        NotionQuery = Query()
+        db_update_result = notion_meta.upsert(
+            {
+                'type': 'db_id',
+                'id': notion_db_id
+            }, NotionQuery.type == 'db_id')
+        logger.error(f'DB update results: {db_update_result}')
+        say(f'I have successfully updated the database ID to be {notion_db_id}'
+            )
     else:
         say('Sorry that I cannot understand you. Here is my help message.')
         say(_help_message())
@@ -109,43 +169,40 @@ def update_home_tab(client, event, logger):
             user_id=event["user"],
             # the view object that appears in the app home
             view={
-                "type": "home",
-                "callback_id": "home_view",
+                "type":
+                "home",
+                "callback_id":
+                "home_view",
 
                 # body of the view
-                "blocks": [
-                    {
-                        "type": "section",
-                        "text": {
-                            "type": "mrkdwn",
-                            "text": "*Welcome to your _App's Home_* :tada:"
-                        }
-                    },
-                    {
-                        "type": "divider"
-                    },
-                    {
-                        "type": "section",
-                        "text": {
-                            "type": "mrkdwn",
-                            "text": "This button won't do much for now but you can set up a listener for it using the `actions()` method and passing its unique `action_id`. See an example in the `examples` folder within your Bolt app."
-                        }
-                    },
-                    {
-                        "type": "actions",
-                        "elements": [
-                            {
-                                "type": "button",
-                                "text": {
-                                    "type": "plain_text",
-                                    "text": "Click me!"
-                                }
-                            }
-                        ]
+                "blocks": [{
+                    "type": "section",
+                    "text": {
+                        "type": "mrkdwn",
+                        "text": "*Welcome to your _App's Home_* :tada:"
                     }
-                ]
-            }
-        )
+                }, {
+                    "type": "divider"
+                }, {
+                    "type": "section",
+                    "text": {
+                        "type":
+                        "mrkdwn",
+                        "text":
+                        "This button won't do much for now but you can set up a listener for it using the `actions()` method and passing its unique `action_id`. See an example in the `examples` folder within your Bolt app."
+                    }
+                }, {
+                    "type":
+                    "actions",
+                    "elements": [{
+                        "type": "button",
+                        "text": {
+                            "type": "plain_text",
+                            "text": "Click me!"
+                        }
+                    }]
+                }]
+            })
 
     except Exception as e:
         logger.error(f"Error publishing home tab: {e}")
@@ -153,7 +210,6 @@ def update_home_tab(client, event, logger):
 
 # Add functionality here
 # @app.event("app_home_opened") etc
-
 
 # Start your app
 if __name__ == "__main__":
