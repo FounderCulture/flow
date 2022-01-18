@@ -148,7 +148,7 @@ def event_test(say, event, logger):
     if cmd == 'checkin':
         checkin_questions = _load_checkin_questions()
         picked_question = random.choice(checkin_questions)
-        say(f"Well hello there! Here's a check-in question to help you get into flow in your next meeting: \n ================ \n {picked_question} \n ================")
+        say(f"Well hello there! Here's a check-in question to help you get into flow in your next meeting: \n =================== \n {picked_question}")
     elif cmd == 'meeting':
         _handle_meeting(say, event, logger, params)
     elif cmd == 'database':
