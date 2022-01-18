@@ -76,10 +76,13 @@ def _load_checkin_questions():
 def _help_message():
     return f'''I understand the following commands:
 ===================    
-  - `checkin` I'll share a random checkin question.
-  - `meeting` I'll create a new meeting note in Notion
-  - `database <URL>` I'll update the meeting note database URL.
-  - `help` I'll share this help message.
+`@Flow checkin` I'll share a random check-in question.
+
+`@Flow meeting` I'll create a new meeting note in Notion
+
+`@Flow database <URL>` I'll update the meeting note database URL.
+  
+`@Flow help` I'll share this help message with you again!
 ===================
 _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
 '''
@@ -118,7 +121,7 @@ def _handle_meeting(say, event, logger, params):
         say(f"""Hi there! Let's get you into flow for your upcoming meeting:
             ===================
             - Horray! I have created a Notion meeting note for you: {notion_url}
-            - Please start your meeting with this checkin question: {picked_question}
+            - Please start your meeting with this check-in question: {picked_question}
             ===================
             _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
         """)
@@ -145,7 +148,7 @@ def event_test(say, event, logger):
     if cmd == 'checkin':
         checkin_questions = _load_checkin_questions()
         picked_question = random.choice(checkin_questions)
-        say(f"Hi there! Check in question is: \n    {picked_question}")
+        say(f"Well hello there! Here's a check-in question to help you get into flow in your next meeting: \n ================ \n {picked_question} \n ================")
     elif cmd == 'meeting':
         _handle_meeting(say, event, logger, params)
     elif cmd == 'database':
