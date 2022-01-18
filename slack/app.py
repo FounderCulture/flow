@@ -54,7 +54,7 @@ def get_notion_meta_singleton():
 @app.message(":wave:")
 def say_hello(message, say):
     user = message['user']
-    say(f"Hi there, <@{user}>!")
+    say(f"Hey there, <@{user}>!")
 
 
 @app.command("/hello-socket-mode")
@@ -74,11 +74,14 @@ def _load_checkin_questions():
 
 
 def _help_message():
-    return f'''I could only understand following commands:
-  - help: print this help message.
-  - checkin: give you a checkin question.
-  - meeting: create a meeting note in notion
-  - database <URL>: update the meeting note database URL.
+    return f'''I understand the following commands:
+===================    
+  - `checkin` I'll share a random checkin question.
+  - `meeting` I'll create a new meeting note in Notion
+  - `database <URL>` I'll update the meeting note database URL.
+  - `help` I'll share this help message.
+===================
+_If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
 '''
 
 
@@ -97,7 +100,7 @@ def _handle_meeting(say, event, logger, params):
     NotionQuery = Query()
     notion_db_id = notion_meta.search(NotionQuery.type == 'db_id')
     if not notion_db_id:
-        say('I have not found any notion DB. Do you want to configure for one?'
+        say('I have not found any Notion DB. Do you want to configure one?'
             'If so, please use `database <url>` to update database url.')
         return
     else:
@@ -112,9 +115,12 @@ def _handle_meeting(say, event, logger, params):
         notion_url = response['url']
         checkin_questions = _load_checkin_questions()
         picked_question = random.choice(checkin_questions)
-        say(f"""Hi there! Here are some instructions for your meetings:
-            - I have created a notion meeting note for you: {notion_url}
+        say(f"""Hi there! Let's get you into flow for your upcoming meeting:
+            ===================
+            - Horray! I have created a Notion meeting note for you: {notion_url}
             - Please start your meeting with this checkin question: {picked_question}
+            ===================
+            _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
         """)
     except Exception as e:
         logger.error(f'Found an error when creating Notion page: {e}')
@@ -152,10 +158,10 @@ def event_test(say, event, logger):
                 'id': notion_db_id
             }, NotionQuery.type == 'db_id')
         logger.error(f'DB update results: {db_update_result}')
-        say(f'I have successfully updated the database ID to be {notion_db_id}'
+        say(f'Woot! I have successfully updated the database ID to be {notion_db_id}'
             )
     else:
-        say('Sorry that I cannot understand you. Here is my help message.')
+        say('Sorry, I cannot understand you. Here is my help message.')
         say(_help_message())
 
 
