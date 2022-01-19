@@ -1,3 +1,4 @@
+import boto3
 import logging
 import os
 import re
@@ -106,7 +107,7 @@ _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
 
 def get_part_of_day(h):
     return ("morning" if 5 <= h <= 11 else "afternoon"
-    if 12 <= h <= 17 else "evening" if 18 <= h <= 22 else "night")
+            if 12 <= h <= 17 else "evening" if 18 <= h <= 22 else "night")
 
 
 def _handle_meeting(say, event, logger, params):
@@ -215,6 +216,10 @@ def _handle_bug(say, event, logger, params):
     _handle_ticket(say, event, logger, params, ticket_type='bug')
 
 
+def _handle_feature(say, event, logger, params):
+    _handle_ticket(say, event, logger, params, ticket_type='feature')
+
+
 def _handle_checkin(say, event, logger, params):
     checkin_questions = _load_checkin_questions()
     picked_question = random.choice(checkin_questions)
@@ -240,7 +245,67 @@ CMD_HANDLERS = {
     'checkin': _handle_checkin,
     'meeting': _handle_meeting,
     'bug': _handle_bug,
+    'feature': _handle_feature,
 }
+
+
+import logging
+import boto3
+from botocore.exceptions import ClientError
+
+
+def create_presigned_url(bucket_name, object_name, expiration=3600):
+    """Generate a presigned URL to share an S3 object
+
+    :param bucket_name: string
+    :param object_name: string
+    :param expiration: Time in seconds for the presigned URL to remain valid
+    :return: Presigned URL as string. If error, returns None.
+    """
+
+    # Generate a presigned URL for the S3 object
+    s3_client = boto3.client('s3')
+    try:
+        response = s3_client.generate_presigned_url('get_object',
+                                                    Params={'Bucket': bucket_name,
+                                                            'Key': object_name},
+                                                    ExpiresIn=expiration)
+    except ClientError as e:
+        logging.error(e)
+        return None
+
+    # The response contains the presigned URL
+    return response
+
+def _upload_slack_file_to_s3(file, logger, bucket='flowbot'):
+    import requests
+    responses = requests.get(file['url_private_download'],
+                             headers={
+                                 'Authorization':
+                                     'Bearer %s' %
+                                     os.environ['SLACK_BOT_TOKEN']
+                             })
+    object_key = str(hash(file['id'])) + '.png'
+    object_name_to_upload = os.path.join('/tmp/', object_key)
+    with open(object_name_to_upload, "wb") as f:
+        f.write(responses.content)
+
+    s3_client = boto3.client('s3')
+    presigned_url_response = s3_client.generate_presigned_post(
+        Bucket=bucket,
+        Key=object_key,
+        ExpiresIn=3600
+    )
+
+
+    # Upload file to S3 using presigned URL
+    files = {'file': open(object_name_to_upload, 'rb')}
+    r = requests.post(presigned_url_response['url'], data=presigned_url_response['fields'], files=files)
+    logger.warning(f"Upload slack file to {presigned_url_response}. Response: {r}")
+
+    location = s3_client.get_bucket_location(Bucket=bucket)['LocationConstraint']
+    url = "https://s3-%s.amazonaws.com/%s/%s" % (location, bucket, object_key)
+    return presigned_url_response, url
 
 
 def _process_thread_info(say, event, logger, params, thread_info):
@@ -275,26 +340,15 @@ def _process_thread_info(say, event, logger, params, thread_info):
     # If there are attachments, we will also append them
     if 'files' in event:
         for file in event['files']:
-            # Download the slack file to the server.
-            slack_token = os.environ.get("SLACK_BOT_TOKEN")
-            res = requests.get(file['url_private'], headers={f'Authorization': f'Bearer {slack_token}'})
-            res.raise_for_status()
-            downloads_dir = os.path.join(get_app_config_dir, 'downloads')
-            Path(downloads_dir).mkdir(parents=True, exist_ok=True)
-            with open(os.path.join(downloads_dir, file['name']), 'wb') as f:
-                f.write(res.content)
-
-            # Upload it to a s3 bucket.
-
+            s3_info, s3_url = _upload_slack_file_to_s3(file, logger)
+            logger.error(f's3 info: {s3_url}')
             data['children'].append({
                 'object': 'block',
                 'type': 'image',
                 'image': {
-                    'caption': [],
-                    'type': 'file',
-                    'file': {
-                        'url':  file['url_private'],
-                        "expiry_time": "2022-01-20T22:12:29.066Z"
+                    'type': 'external',
+                    'external': {
+                        'url':  s3_url,
                     }
                 }
             })
@@ -305,8 +359,7 @@ def _process_thread_info(say, event, logger, params, thread_info):
         thread_ts=thread_info['id'],
         text=
         "Thanks for adding the details, I have forwarded the message to the ticket. "
-        "You could still @ me and add more details in this thread."
-    )
+        "You could still @ me and add more details in this thread.")
 
     thread_info['messages'].append([event, params])
     return thread_info
@@ -316,12 +369,10 @@ def _handle_thread(say, event, logger, params):
     logger.warning(f'Handle thread event: {event}. params: {params}')
     thread_db = get_thread_db_singleton()
     ThreadQuery = Query()
-    thread_info = thread_db.search(
-        (ThreadQuery.id == event['thread_ts'])
-        & (ThreadQuery.channel == event['channel']))
+    thread_info = thread_db.search((ThreadQuery.id == event['thread_ts'])
+                                   & (ThreadQuery.channel == event['channel']))
     if not thread_info:
-        logger.error(
-            f'Cannot find thread in the thread DB for event {event}')
+        logger.error(f'Cannot find thread in the thread DB for event {event}')
         say('I cannot understand you. Would you mind start a new thread and @ mention me again?'
             )
         return
@@ -329,8 +380,9 @@ def _handle_thread(say, event, logger, params):
         thread_info = thread_info[0]
 
     thread_info = _process_thread_info(say, event, logger, params, thread_info)
-    db_update_result = thread_db.upsert(thread_info, (ThreadQuery.id == event['thread_ts'])
-                                        & (ThreadQuery.channel == event['channel']))
+    db_update_result = thread_db.upsert(
+        thread_info, (ThreadQuery.id == event['thread_ts'])
+        & (ThreadQuery.channel == event['channel']))
     logger.error(f'Thread DB update results: {db_update_result}')
 
 
@@ -372,9 +424,9 @@ def update_home_tab(client, event, logger):
             # the view object that appears in the app home
             view={
                 "type":
-                    "home",
+                "home",
                 "callback_id":
-                    "home_view",
+                "home_view",
 
                 # body of the view
                 "blocks": [{
@@ -389,13 +441,13 @@ def update_home_tab(client, event, logger):
                     "type": "section",
                     "text": {
                         "type":
-                            "mrkdwn",
+                        "mrkdwn",
                         "text":
-                            "This button won't do much for now but you can set up a listener for it using the `actions()` method and passing its unique `action_id`. See an example in the `examples` folder within your Bolt app."
+                        "This button won't do much for now but you can set up a listener for it using the `actions()` method and passing its unique `action_id`. See an example in the `examples` folder within your Bolt app."
                     }
                 }, {
                     "type":
-                        "actions",
+                    "actions",
                     "elements": [{
                         "type": "button",
                         "text": {
