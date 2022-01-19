@@ -246,6 +246,7 @@ CMD_HANDLERS = {
     'meeting': _handle_meeting,
     'bug': _handle_bug,
     'feature': _handle_feature,
+    'database': _handle_database,
 }
 
 
