@@ -67,7 +67,7 @@ def _load_checkin_questions():
     checkin_questions_file = os.path.expanduser(
         '~/projects/smartcontext/flow/slack/checkin_questions.txt')
     with open(checkin_questions_file, 'r') as fid:
-        checkin_questions = [line for line in fid]
+        checkin_questions = [line.strip() for line in fid]
 
     # Please create a notion meeting template document.
     return checkin_questions
