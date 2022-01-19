@@ -79,11 +79,13 @@ class NotionClient(RestfulApiClient):
                 'database_id': database_url_or_id
             },
             'properties': {
-                'title': [{
-                    'text': {
-                        'content': title
-                    }
-                }]
+                'Name': {
+                    'title': [{
+                        'text': {
+                            'content': title
+                        }
+                    }]
+                }
             },
         }
 
@@ -110,6 +112,9 @@ class NotionClient(RestfulApiClient):
 
     def retrieve_block_children(self, block_id):
         return self._get(f'{self.API_BASE}/blocks/{block_id}/children')
+
+    def append_block_children(self, block_id, data):
+        return self._patch(f'{self.API_BASE}/blocks/{block_id}/children', data)
 
     def query_database(self, database_url_or_id, start_cursor=None, data=None):
         """Query Notion Database.

@@ -1,11 +1,15 @@
+import logging
 import os
 import re
+import requests
 from datetime import date, datetime
+from pathlib import Path
 
 # Use the package we installed
 import random
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
+from slack_sdk import WebClient
 
 from tinydb import TinyDB, Query
 
@@ -15,7 +19,10 @@ sys.path.insert(0, os.path.expanduser('~/projects/'))
 
 from smartcontext.flow.notion.client import NotionClient, get_database_id_from_url
 
+FLOW_BUG_FEATURE_DB_ID = 'd0641a3ba3fe4743839782d87df84899'
+
 app = App(token=os.environ["SLACK_BOT_TOKEN"])
+client = WebClient(token=os.environ.get("SLACK_BOT_TOKEN"))
 
 _SINGLETONS = {}
 
@@ -27,7 +34,6 @@ def get_app_id():
 def get_app_config_dir():
     base = os.path.expanduser('~/projects/smartcontext/app_config/')
     app_config_dir = os.path.join(base, get_app_id())
-    from pathlib import Path
     Path(app_config_dir).mkdir(parents=True, exist_ok=True)
     return app_config_dir
 
@@ -44,10 +50,16 @@ def get_notion_client_singleton():
         lambda: NotionClient(api_key=os.environ['NOTION_API_KEY']))
 
 
-def get_notion_meta_singleton():
+def get_notion_meta_db_singleton():
     return _get_singleton(
         'NOTION_META_DB',
         lambda: TinyDB(os.path.join(get_app_config_dir(), 'notion_meta.json')))
+
+
+def get_thread_db_singleton():
+    return _get_singleton(
+        'THREAD_DB',
+        lambda: TinyDB(os.path.join(get_app_config_dir(), 'thread.json')))
 
 
 # This will match any message that contains 👋
@@ -83,6 +95,10 @@ def _help_message():
 `@Flow database <URL>` I'll update the meeting note database URL.
   
 `@Flow help` I'll share this help message with you again!
+
+`@Flow bug` I'll forward your message in this tread as a bug request to the flow team.
+
+`@Flow feature` I'll forward your message in this thread as a feature request to the flow team.
 ===================
 _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
 '''
@@ -90,7 +106,7 @@ _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
 
 def get_part_of_day(h):
     return ("morning" if 5 <= h <= 11 else "afternoon"
-            if 12 <= h <= 17 else "evening" if 18 <= h <= 22 else "night")
+    if 12 <= h <= 17 else "evening" if 18 <= h <= 22 else "night")
 
 
 def _handle_meeting(say, event, logger, params):
@@ -99,7 +115,7 @@ def _handle_meeting(say, event, logger, params):
     time_range_str = get_part_of_day(datetime.now().hour)
     title = f'{date_str} {time_range_str} Sync'
 
-    notion_meta = get_notion_meta_singleton()
+    notion_meta = get_notion_meta_db_singleton()
     NotionQuery = Query()
     notion_db_id = notion_meta.search(NotionQuery.type == 'db_id')
     if not notion_db_id:
@@ -133,6 +149,195 @@ def _handle_meeting(say, event, logger, params):
             )
 
 
+def _handle_ticket(say, event, logger, params, ticket_type):
+    logger.info(f'Okay, got your event: {event}. message: {params}')
+    if params is None:
+        say(f'I realized that you tried to file a {ticket_type} without title. '
+            f'Do you want to try again with `@Flow {ticket_type} <title>`?')
+        return
+
+    # We need to create a ticket in the bug ticket.
+    try:
+        title = ' '.join(params)
+        response = get_notion_client_singleton().create_page(
+            FLOW_BUG_FEATURE_DB_ID,
+            title=title,
+            properties={
+                'Ticket Type': {
+                    'select': {
+                        'name': ticket_type
+                    }
+                },
+                'Tags': {
+                    'multi_select': [{
+                        'name': 'Backlog'
+                    }]
+                }
+            },
+            children=None)
+    except Exception as e:
+        logger.error(f'Found an error when creating Notion page: {e}')
+        client.chat_postMessage(
+            channel=event['channel'],
+            thread_ts=event['event_ts'],
+            text=
+            "Hi, we cannot file a ticket for you now. Please text DROdio @ +1.202.250.3846"
+        )
+        return
+
+    # Insert a new thread to the thread db.
+    thread_db = get_thread_db_singleton()
+    title = ' '.join(params)
+    thread_info = {
+        'type': ticket_type,
+        'id': event['event_ts'],
+        'channel': event['channel'],
+        'title': title,
+        'messages': [],
+        'notion_page': response
+    }
+    logger.error(f'Thread info: {thread_info}')
+    thread_db.insert(thread_info)
+
+    client.chat_postMessage(
+        channel=event['channel'],
+        thread_ts=event['event_ts'],
+        text=
+        "Thanks for filling a bug. We have filed a ticket for you to the Flow team. "
+        "Please feel free to add more details to the ticket by replying in this thread. Remember to @ me "
+        "at the beginning of your replies. Otherwise I won't get them."
+        # You could also use a blocks[] array to send richer content
+    )
+    logger.warning(f"A new ticket has been filed at {response['url']}")
+
+
+def _handle_bug(say, event, logger, params):
+    _handle_ticket(say, event, logger, params, ticket_type='bug')
+
+
+def _handle_checkin(say, event, logger, params):
+    checkin_questions = _load_checkin_questions()
+    picked_question = random.choice(checkin_questions)
+    say(f"Well hello there! Here's a check-in question to help you get into flow in your next meeting:"
+        f"\n===================\n{picked_question}\n===================\n_Keep the check-in to less than"
+        "10% of the overall meeting length!_")
+
+
+def _handle_database(say, event, logger, params):
+    notion_db_id = get_database_id_from_url(params[0])
+    notion_meta = get_notion_meta_db_singleton()
+    NotionQuery = Query()
+    db_update_result = notion_meta.upsert({
+        'type': 'db_id',
+        'id': notion_db_id
+    }, NotionQuery.type == 'db_id')
+    logger.error(f'DB update results: {db_update_result}')
+    say(f'Woot! I have successfully updated the database ID to be {notion_db_id}'
+        )
+
+
+CMD_HANDLERS = {
+    'checkin': _handle_checkin,
+    'meeting': _handle_meeting,
+    'bug': _handle_bug,
+}
+
+
+def _process_thread_info(say, event, logger, params, thread_info):
+    notion_page_id = thread_info['notion_page']['id']
+    thread_messages = thread_info['messages']
+    data = {
+        'children': [{
+            'object': 'block',
+            'type': 'heading_1',
+            'heading_1': {
+                'text': [{
+                    'type': 'text',
+                    'text': {
+                        'content': f'User Message {len(thread_messages) + 1}'
+                    }
+                }]
+            }
+        }, {
+            'object': 'block',
+            'type': 'paragraph',
+            'paragraph': {
+                'text': [{
+                    'type': 'text',
+                    'text': {
+                        'content': ' '.join(params)
+                    }
+                }]
+            }
+        }]
+    }
+
+    # If there are attachments, we will also append them
+    if 'files' in event:
+        for file in event['files']:
+            # Download the slack file to the server.
+            slack_token = os.environ.get("SLACK_BOT_TOKEN")
+            res = requests.get(file['url_private'], headers={f'Authorization': f'Bearer {slack_token}'})
+            res.raise_for_status()
+            downloads_dir = os.path.join(get_app_config_dir, 'downloads')
+            Path(downloads_dir).mkdir(parents=True, exist_ok=True)
+            with open(os.path.join(downloads_dir, file['name']), 'wb') as f:
+                f.write(res.content)
+
+            # Upload it to a s3 bucket.
+
+            data['children'].append({
+                'object': 'block',
+                'type': 'image',
+                'image': {
+                    'caption': [],
+                    'type': 'file',
+                    'file': {
+                        'url':  file['url_private'],
+                        "expiry_time": "2022-01-20T22:12:29.066Z"
+                    }
+                }
+            })
+
+    get_notion_client_singleton().append_block_children(notion_page_id, data)
+    client.chat_postMessage(
+        channel=thread_info['channel'],
+        thread_ts=thread_info['id'],
+        text=
+        "Thanks for adding the details, I have forwarded the message to the ticket. "
+        "You could still @ me and add more details in this thread."
+    )
+
+    thread_info['messages'].append([event, params])
+    return thread_info
+
+
+def _handle_thread(say, event, logger, params):
+    logger.warning(f'Handle thread event: {event}. params: {params}')
+    thread_db = get_thread_db_singleton()
+    ThreadQuery = Query()
+    thread_info = thread_db.search(
+        (ThreadQuery.id == event['thread_ts'])
+        & (ThreadQuery.channel == event['channel']))
+    if not thread_info:
+        logger.error(
+            f'Cannot find thread in the thread DB for event {event}')
+        say('I cannot understand you. Would you mind start a new thread and @ mention me again?'
+            )
+        return
+    else:
+        thread_info = thread_info[0]
+
+    thread_info = _process_thread_info(say, event, logger, params, thread_info)
+    db_update_result = thread_db.upsert(thread_info, (ThreadQuery.id == event['thread_ts'])
+                                        & (ThreadQuery.channel == event['channel']))
+    logger.error(f'Thread DB update results: {db_update_result}')
+
+
+def _is_thread_reply(event):
+    return 'thread_ts' in event
+
+
 @app.event("app_mention")
 def event_test(say, event, logger):
     message_text = event['text']
@@ -142,30 +347,18 @@ def event_test(say, event, logger):
         say(_help_message())
         return
     message_tokens = message_text.split()
-    cmd = message_tokens[0]
-    params = message_tokens[1:] if len(message_tokens) > 1 else None
 
-    if cmd == 'checkin':
-        checkin_questions = _load_checkin_questions()
-        picked_question = random.choice(checkin_questions)
-        say(f"Well hello there! Here's a check-in question to help you get into flow in your next meeting:\n===================\n{picked_question}\n===================\n_Keep the check-in to less than 10% of the overall meeting length!_")
-    elif cmd == 'meeting':
-        _handle_meeting(say, event, logger, params)
-    elif cmd == 'database':
-        notion_db_id = get_database_id_from_url(params[0])
-        notion_meta = get_notion_meta_singleton()
-        NotionQuery = Query()
-        db_update_result = notion_meta.upsert(
-            {
-                'type': 'db_id',
-                'id': notion_db_id
-            }, NotionQuery.type == 'db_id')
-        logger.error(f'DB update results: {db_update_result}')
-        say(f'Woot! I have successfully updated the database ID to be {notion_db_id}'
-            )
+    # If it is in a thread, it must be the context of bug or feature request.
+    if _is_thread_reply(event):
+        _handle_thread(say, event, logger, message_tokens)
     else:
-        say('Sorry, I cannot understand you. Here is my help message.')
-        say(_help_message())
+        cmd = message_tokens[0]
+        params = message_tokens[1:] if len(message_tokens) > 1 else None
+        if cmd in CMD_HANDLERS:
+            CMD_HANDLERS[cmd](say, event, logger, params)
+        else:
+            say('Sorry, I cannot understand you. Here is my help message.')
+            say(_help_message())
 
 
 @app.event("app_home_opened")
@@ -179,9 +372,9 @@ def update_home_tab(client, event, logger):
             # the view object that appears in the app home
             view={
                 "type":
-                "home",
+                    "home",
                 "callback_id":
-                "home_view",
+                    "home_view",
 
                 # body of the view
                 "blocks": [{
@@ -196,13 +389,13 @@ def update_home_tab(client, event, logger):
                     "type": "section",
                     "text": {
                         "type":
-                        "mrkdwn",
+                            "mrkdwn",
                         "text":
-                        "This button won't do much for now but you can set up a listener for it using the `actions()` method and passing its unique `action_id`. See an example in the `examples` folder within your Bolt app."
+                            "This button won't do much for now but you can set up a listener for it using the `actions()` method and passing its unique `action_id`. See an example in the `examples` folder within your Bolt app."
                     }
                 }, {
                     "type":
-                    "actions",
+                        "actions",
                     "elements": [{
                         "type": "button",
                         "text": {
