@@ -76,9 +76,9 @@ def hello_command(ack, body):
     ack(f"Hi, <@{user_id}>!")
 
 
-def _load_checkin_questions():
-    checkin_questions_file = os.path.expanduser(
-        '~/projects/smartcontext/flow/slack/checkin_questions.txt')
+def _load_checkin_questions(
+        file_path='~/projects/smartcontext/flow/slack/checkin_questions.txt'):
+    checkin_questions_file = os.path.expanduser(file_path)
     with open(checkin_questions_file, 'r') as fid:
         checkin_questions = [line.strip() for line in fid]
 
@@ -221,10 +221,17 @@ def _handle_feature(say, event, logger, params):
 
 
 def _handle_checkin(say, event, logger, params):
-    checkin_questions = _load_checkin_questions()
+    question_file_path = '~/projects/smartcontext/flow/slack/checkin_questions.txt'
+    question_type = ''
+    if params is not None and len(params) >= 1:
+        if params[0] == 'short':
+            question_file_path = '~/projects/smartcontext/flow/slack/short_checkin_questions.txt'
+            question_type = 'short '
+
+    checkin_questions = _load_checkin_questions(question_file_path)
     picked_question = random.choice(checkin_questions)
-    say(f"Well hello there! Here's a check-in question to help you get into flow in your next meeting:"
-        f"\n===================\n{picked_question}\n===================\n_Keep the check-in to less than"
+    say(f"Well hello there! Here's a {question_type}check-in question to help you get into flow in your next meeting:"
+        f"\n===================\n{picked_question}\n===================\n_Keep the check-in to less than "
         "10% of the overall meeting length!_")
 
 
@@ -249,7 +256,6 @@ CMD_HANDLERS = {
     'database': _handle_database,
 }
 
-
 import logging
 import boto3
 from botocore.exceptions import ClientError
@@ -268,8 +274,10 @@ def create_presigned_url(bucket_name, object_name, expiration=3600):
     s3_client = boto3.client('s3')
     try:
         response = s3_client.generate_presigned_url('get_object',
-                                                    Params={'Bucket': bucket_name,
-                                                            'Key': object_name},
+                                                    Params={
+                                                        'Bucket': bucket_name,
+                                                        'Key': object_name
+                                                    },
                                                     ExpiresIn=expiration)
     except ClientError as e:
         logging.error(e)
@@ -278,33 +286,32 @@ def create_presigned_url(bucket_name, object_name, expiration=3600):
     # The response contains the presigned URL
     return response
 
+
 def _upload_slack_file_to_s3(file, logger, bucket='flowbot'):
     import requests
-    responses = requests.get(file['url_private_download'],
-                             headers={
-                                 'Authorization':
-                                     'Bearer %s' %
-                                     os.environ['SLACK_BOT_TOKEN']
-                             })
+    responses = requests.get(
+        file['url_private_download'],
+        headers={'Authorization': 'Bearer %s' % os.environ['SLACK_BOT_TOKEN']})
     object_key = str(hash(file['id'])) + '.png'
     object_name_to_upload = os.path.join('/tmp/', object_key)
     with open(object_name_to_upload, "wb") as f:
         f.write(responses.content)
 
     s3_client = boto3.client('s3')
-    presigned_url_response = s3_client.generate_presigned_post(
-        Bucket=bucket,
-        Key=object_key,
-        ExpiresIn=3600
-    )
-
+    presigned_url_response = s3_client.generate_presigned_post(Bucket=bucket,
+                                                               Key=object_key,
+                                                               ExpiresIn=3600)
 
     # Upload file to S3 using presigned URL
     files = {'file': open(object_name_to_upload, 'rb')}
-    r = requests.post(presigned_url_response['url'], data=presigned_url_response['fields'], files=files)
-    logger.warning(f"Upload slack file to {presigned_url_response}. Response: {r}")
+    r = requests.post(presigned_url_response['url'],
+                      data=presigned_url_response['fields'],
+                      files=files)
+    logger.warning(
+        f"Upload slack file to {presigned_url_response}. Response: {r}")
 
-    location = s3_client.get_bucket_location(Bucket=bucket)['LocationConstraint']
+    location = s3_client.get_bucket_location(
+        Bucket=bucket)['LocationConstraint']
     url = "https://s3-%s.amazonaws.com/%s/%s" % (location, bucket, object_key)
     return presigned_url_response, url
 
@@ -349,7 +356,7 @@ def _process_thread_info(say, event, logger, params, thread_info):
                 'image': {
                     'type': 'external',
                     'external': {
-                        'url':  s3_url,
+                        'url': s3_url,
                     }
                 }
             })
