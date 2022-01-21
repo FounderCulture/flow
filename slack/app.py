@@ -252,7 +252,7 @@ def _handle_database(say, event, logger, params):
         'id': notion_db_id
     }, NotionQuery.type == 'db_id')
     logger.error(f'DB update results: {db_update_result}')
-    say(f'Woot! I have successfully updated the database ID to be {notion_db_id}'
+    say(f'Woot! I have successfully updated the Meeting Database page ID to be {notion_db_id}'
         )
 
 
