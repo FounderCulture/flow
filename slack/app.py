@@ -87,21 +87,29 @@ def _load_checkin_questions(
 
 
 def _help_message():
-    return f'''I understand the following commands:
+    return f''' *Here’s how I can help you get into Flow today:*
+
+*Connect more deeply with your team:*
 ===================    
-`@Flow checkin` I'll share a random check-in question.
+- `@Flow checkin` I'll share a check-in question.
 
-`@Flow meeting` I'll create a new meeting note in Notion
+- `@Flow quick-checkin` I'll share _quick_ check-in question _(great for shorter meetings)_.
 
-`@Flow database <URL>` I'll update the meeting note database URL.
-  
-`@Flow help` I'll share this help message with you again!
-
-`@Flow bug` I'll forward your message in this tread as a bug request to the flow team.
-
-`@Flow feature` I'll forward your message in this thread as a feature request to the flow team.
+*Help you get ready for meetings:*
 ===================
-_If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
+- `@Flow meeting [URL]` Do this _just once_ to define the Notion database page where you want me to create new meeting notes for you. 
+
+- Then just type `@Flow meeting` to have me create a new Notion meeting note each time you need one.
+
+*Get support:*
+===================    
+- `@Flow bug [short descriptive title]` Let me know if you find a bug and I’ll notify the team.
+
+- `@Flow feature [short descriptive title]` Want me to make me even better? Share a feature request with me and I’ll pass it over to the team.
+
+- `@Flow help` I’ll share this help message with you again.
+
+- _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
 '''
 
 
@@ -135,12 +143,12 @@ def _handle_meeting(say, event, logger, params):
         notion_url = response['url']
         checkin_questions = _load_checkin_questions()
         picked_question = random.choice(checkin_questions)
-        say(f"""Hi there! Let's get you into flow for your upcoming meeting:
-            ===================
-            - Horray! I have created a Notion meeting note for you: {notion_url}
-            - Please start your meeting with this check-in question: {picked_question}
-            ===================
-            _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
+        say(f""":butterfly: Hi there! Let's get you into flow for your upcoming meeting:
+===================
+- Horray! I created this Notion meeting note for you: {notion_url}
+- You can start your meeting with this check-in question: *{picked_question}*
+===================
+_If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
         """)
     except Exception as e:
         logger.error(f'Found an error when creating Notion page: {e}')
@@ -204,9 +212,9 @@ def _handle_ticket(say, event, logger, params, ticket_type):
         channel=event['channel'],
         thread_ts=event['event_ts'],
         text=
-        "Thanks for filling a bug. We have filed a ticket for you to the Flow team. "
-        "Please feel free to add more details to the ticket by replying in this thread. Remember to @ me "
-        "at the beginning of your replies. Otherwise I won't get them."
+        "Thanks the heads up! I've notified the Flow team.\n"
+        "You can add more details to the ticket by replying in this thread. Just @mention `@flow` when you respond"
+        "at the beginning of your replies, otherwise I won't get them."
         # You could also use a blocks[] array to send richer content
     )
     logger.warning(f"A new ticket has been filed at {response['url']}")
@@ -224,14 +232,14 @@ def _handle_checkin(say, event, logger, params):
     question_file_path = '~/projects/smartcontext/flow/slack/checkin_questions.txt'
     question_type = ''
     if params is not None and len(params) >= 1:
-        if params[0] == 'short':
-            question_file_path = '~/projects/smartcontext/flow/slack/short_checkin_questions.txt'
-            question_type = 'short '
+        if params[0] == 'quick':
+            question_file_path = '~/projects/smartcontext/flow/slack/quick_checkin_questions.txt'
+            question_type = 'quick '
 
     checkin_questions = _load_checkin_questions(question_file_path)
     picked_question = random.choice(checkin_questions)
-    say(f"Well hello there! Here's a {question_type}check-in question to help you get into flow in your next meeting:"
-        f"\n===================\n{picked_question}\n===================\n_Keep the check-in to less than "
+    say(f"Well hello there! Here's a {question_type} check-in question to help you get into flow in your next meeting:"
+        f"\n===================\n*{picked_question}*\n===================\n_Keep the check-in to less than "
         "10% of the overall meeting length!_")
 
 
