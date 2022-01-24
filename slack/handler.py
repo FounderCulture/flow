@@ -155,8 +155,17 @@ You could follow instruction <https://www.notion.so/How-to-set-up-the-FlowBot-to
                 _handle_checkin(self._thread_say, self._event, self._logger, self._params[1:])
             # People are trying to answer checkin question.
             else:
-                _process_thread_info(self._thread_say, self._event, self._logger, self._params, self._thread_info)
-                raise ValueError('Unknown parameter')
+                #_process_thread_info(self._thread_say, self._event, self._logger, self._params, self._thread_info)
+                # TODO: we should send the message to some database to store.
+                self._logger.error('CHECKIN CAPTURE NOT IMPLEMENTED!!')
+                self._thread_say("Thanks for telling us the answers of your checkin questions! I have saved it for "
+                                 "future reference. Hope you enjoyed the checkin question. Please start to discuss "
+                                 "your agenda.")
+                self.state = 'IN_PROGRESS'
+        elif self.state == 'IN_PROGRESS':
+            # TODO: should capture it as meeting note
+            self._logger.error('NOTE CAPTURE NOT IMPLEMENTED!!')
+            self._thread_say("Have captured it as meeting note!")
 
 
 
@@ -251,6 +260,7 @@ def _handle_checkin(say, event, logger, params):
 
 CMD_HANDLERS = {
     'checkin': _handle_checkin,
+    # Refactor the bug and feature to be class like MeetingHandler.
     'bug': _handle_bug,
     'feature': _handle_feature,
     'meeting': MeetingHandler,
