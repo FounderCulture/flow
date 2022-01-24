@@ -2,7 +2,7 @@ import boto3
 import os
 
 
-def _upload_slack_file_to_s3(file, logger, bucket='flowbot'):
+def upload_slack_file_to_s3(file, logger, bucket='flowbot'):
     import requests
     responses = requests.get(
         file['url_private_download'],

@@ -9,9 +9,8 @@ sys.path.insert(0, os.path.expanduser('~/projects/'))
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
 from smartcontext.flow.slack.singleton import get_app_singleton
-from smartcontext.flow.slack.handler import CMD_HANDLERS
+from smartcontext.flow.slack.handler import CMD_HANDLERS, run_handler
 from smartcontext.flow.slack.thread_handler import _handle_thread, _is_thread_reply
-from smartcontext.flow.slack.base import BaseHandler
 
 app = get_app_singleton()
 
@@ -73,12 +72,7 @@ def flow_app_mention(say, event, logger):
         cmd = message_tokens[0]
         params = message_tokens[1:] if len(message_tokens) > 1 else None
         if cmd in CMD_HANDLERS:
-            handler = CMD_HANDLERS[cmd]
-            if inspect.isclass(handler) and issubclass(handler, BaseHandler):
-                handler_object = handler(say, event, logger, params)
-                handler_object.handle()
-            else:
-                handler(say, event, logger, params)
+            run_handler(CMD_HANDLERS[cmd], say, event, logger, params)
         else:
             say('Sorry, I cannot understand you. Here is my help message.')
             say(_help_message())
