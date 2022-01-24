@@ -235,6 +235,10 @@ def _handle_checkin(say, event, logger, params):
         if params[0] == 'quick':
             question_file_path = '~/projects/smartcontext/flow/slack/quick_checkin_questions.txt'
             question_type = 'quick '
+        else:
+            say("I don't understand what you said. I only support quick questions now. Please type "
+                "`@Flow checkin quick` to see quick questions and `@Flow checkin` for normal questions.")
+            return
 
     checkin_questions = _load_checkin_questions(question_file_path)
     picked_question = random.choice(checkin_questions)
