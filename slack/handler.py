@@ -81,7 +81,7 @@ class MeetingHandler(BaseHandler):
 
             say_event = self._say(f""":butterfly: Hi there! Let's get you into flow for your upcoming meeting:
     ===================
-    - Horray! I created this Notion meeting note for you: {notion_url}
+    - Horray! I created this Notion meeting note for you: <{notion_url}|{title}>
     ===================
     _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
             """)
@@ -91,7 +91,7 @@ class MeetingHandler(BaseHandler):
             }
         except Exception as e:
             self._logger.error(f'Found an error when creating Notion page: {e}')
-            self._say(f"""Hi, we cannot create notion page in notion DB https://www.notion.so/{notion_db_id}.
+            self._say(f"""Hi, we cannot create notion page in notion DB https://www.notion.so/{self._notion_db_id}.
   - First, please check if it is a database page (not a normal page). We will append a new page to that database.
       If you want to update it, please run `Flow meeting <URL>` to update the database.
   - Second, if it is a database page, check if you have shared your meeting database with the notion app.

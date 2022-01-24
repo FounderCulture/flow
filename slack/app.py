@@ -1,4 +1,6 @@
 import sys
+
+import inspect
 import os
 import re
 
@@ -72,7 +74,7 @@ def flow_app_mention(say, event, logger):
         params = message_tokens[1:] if len(message_tokens) > 1 else None
         if cmd in CMD_HANDLERS:
             handler = CMD_HANDLERS[cmd]
-            if issubclass(handler, BaseHandler):
+            if inspect.isclass(handler) and issubclass(handler, BaseHandler):
                 handler_object = handler(say, event, logger, params)
                 handler_object.handle()
             else:
