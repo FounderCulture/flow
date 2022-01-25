@@ -11,3 +11,8 @@ def get_app_config_dir():
     app_config_dir = os.path.join(base, get_app_id())
     Path(app_config_dir).mkdir(parents=True, exist_ok=True)
     return app_config_dir
+
+
+def get_help_message():
+    with open(os.path.expanduser('~/projects/smartcontext/flow/slack/help.txt')) as fid:
+        return fid.read()

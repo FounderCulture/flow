@@ -1,0 +1,23 @@
+*Here’s how I can help you get into Flow today:*
+
+*Connect more deeply with your team:*
+===================
+- `@Flow checkin` I'll share a check-in question.
+
+- `@Flow checkin quick` I'll share _quick_ check-in question _(great for shorter meetings)_.
+
+*Help you get ready for meetings:*
+===================
+- `@Flow meeting [URL]` Do this _just once_ to define the Notion database page where you want me to create new meeting notes for you.
+
+- Then just type `@Flow meeting` to have me create a new Notion meeting note each time you need one.
+
+*Get support:*
+===================
+- `@Flow bug [short descriptive title]` Let me know if you find a bug and I’ll notify the team.
+
+- `@Flow feature [short descriptive title]` Want me to make me even better? Share a feature request with me and I’ll pass it over to the team.
+
+- `@Flow help` I’ll share this help message with you again.
+
+- _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_

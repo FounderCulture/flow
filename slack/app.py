@@ -1,18 +1,18 @@
 import sys
 
-import inspect
+import logging
 import os
-import re
 
 sys.path.insert(0, os.path.expanduser('~/projects/'))
 
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
 from smartcontext.flow.slack.singleton import get_app_singleton
-from smartcontext.flow.slack.handler import CMD_HANDLERS, run_handler
-from smartcontext.flow.slack.thread_handler import _handle_thread, _is_thread_reply
+from smartcontext.flow.slack.handler import handle_thread_message, is_thread_message, handle_channel_message
 
 app = get_app_singleton()
+logging.basicConfig(level=logging.DEBUG)
+
 
 
 # This will match any message that contains 👋
@@ -57,25 +57,10 @@ def _help_message():
 
 @app.event("app_mention")
 def flow_app_mention(say, event, logger):
-    message_text = event['text']
-    message_text = re.sub(r'<@U[A-Za-z0-9]+>', '', message_text)
-    message_text = message_text.lower().strip()
-    if message_text == '' or message_text == 'help':
-        say(_help_message())
-        return
-    message_tokens = message_text.split()
-
-    # If it is in a thread, it must be the context of bug or feature request.
-    if _is_thread_reply(event):
-        _handle_thread(say, event, logger, message_tokens)
+    if is_thread_message(event):
+        handle_thread_message(say, event, logger)
     else:
-        cmd = message_tokens[0]
-        params = message_tokens[1:] if len(message_tokens) > 1 else None
-        if cmd in CMD_HANDLERS:
-            run_handler(CMD_HANDLERS[cmd], say, event, logger, params)
-        else:
-            say('Sorry, I cannot understand you. Here is my help message.')
-            say(_help_message())
+        handle_channel_message(say, event, logger)
 
 
 @app.event("app_home_opened")
