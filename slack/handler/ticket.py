@@ -1,6 +1,6 @@
 from smartcontext.flow.constant import FLOW_BUG_FEATURE_DB_ID
 from smartcontext.flow.slack.handler.base import BaseHandler
-from smartcontext.flow.slack.singleton import get_notion_client_singleton
+from smartcontext.flow.slack.singleton import get_notion_client_singleton, get_app_singleton, get_web_client_singleton
 from smartcontext.flow.util.s3_util import upload_slack_file_to_s3
 
 
@@ -9,15 +9,14 @@ class TicketHandler(BaseHandler):
 
     def _init_thread_info(self):
         super()._init_thread_info()
-        self._thread_info.update({
-            'type': 'ticket',
-            'state': 'NOT_INITIALIZED'
-        })
+        self._thread_info.update({'type': 'ticket', 'state': 'NOT_STARTED'})
 
     def _create_ticket(self):
         if self._params is None:
-            self._say(f'I realized that you tried to file a {self.TICKET_TYPE} without title. '
-                      f'Do you want to try again with `@Flow {self.TICKET_TYPE} <title>`?')
+            self._say(
+                f'I realized that you tried to file a {self.TICKET_TYPE} without title. '
+                f'Do you want to try again with `@Flow {self.TICKET_TYPE} <title>`?'
+            )
             return
 
         # We need to create a ticket in the bug ticket.
@@ -40,8 +39,11 @@ class TicketHandler(BaseHandler):
                 },
                 children=None)
         except Exception as e:
-            self._logger.error(f'Found an error when creating Notion page: {e}')
-            self._thread_say("Hi, we cannot file a ticket for you now. Please text DROdio @ +1.202.250.3846")
+            self._logger.error(
+                f'Found an error when creating Notion page: {e}')
+            self._thread_say(
+                "Hi, we cannot file a ticket for you now. Please text DROdio @ +1.202.250.3846"
+            )
             return
 
         self._thread_info = {
@@ -59,37 +61,65 @@ class TicketHandler(BaseHandler):
             "at the beginning of your replies, otherwise I won't get them."
             # You could also use a blocks[] array to send richer content
         )
-        self._logger.warning(f"A new ticket has been filed at {response['url']}")
+        self._logger.warning(
+            f"A new ticket has been filed at {response['url']}")
 
     def _post_update(self):
         notion_page_id = self._thread_info['notion_page']['id']
         thread_messages = self._thread_info['messages']
         data = {
-            'children': [{
-                'object': 'block',
-                'type': 'heading_1',
-                'heading_1': {
-                    'text': [{
-                        'type': 'text',
-                        'text': {
-                            'content': f'User Message {len(thread_messages) + 1}'
-                        }
-                    }]
+            'children': [
+                {
+                    'object': 'block',
+                    'type': 'heading_1',
+                    'heading_1': {
+                        'text': [{
+                            'type': 'text',
+                            'text': {
+                                'content':
+                                f'User Message {len(thread_messages) + 1}'
+                            }
+                        }]
+                    }
+                },
+                {
+                    'object': 'block',
+                    'type': 'paragraph',
+                    'paragraph': {
+                        'text': [{
+                            'type': 'text',
+                            'text': {
+                                # TODO(jcw): change to preserve the format.
+                                'content': self._event['text']
+                            }
+                        }]
+                    }
                 }
-            }, {
-                'object': 'block',
-                'type': 'paragraph',
-                'paragraph': {
-                    'text': [{
-                        'type': 'text',
-                        'text': {
-                            # TODO(jcw): change to preserve the format.
-                            'content': ' '.join(self._params)
-                        }
-                    }]
-                }
-            }]
+            ]
         }
+        message_url = get_web_client_singleton().chat_getPermalink(
+            channel=self._event['channel'], message_ts=self._event['ts'])
+
+        self._logger.error(f'message_url: {message_url}')
+
+        data['children'].append({
+            'object': 'block',
+            'type': 'paragraph',
+            'paragraph': {
+                'text': [
+                    {
+                        'type': 'text',
+                        'text': {
+                            'content':
+                            'slack link',
+                            'link': {
+                                'url': message_url['permalink'],
+                            },
+                        },
+                    },
+                ],
+            },
+        })
 
         # If there are attachments, we will also append them
         if 'files' in self._event:
@@ -107,7 +137,8 @@ class TicketHandler(BaseHandler):
                     }
                 })
 
-        get_notion_client_singleton().append_block_children(notion_page_id, data)
+        get_notion_client_singleton().append_block_children(
+            notion_page_id, data)
         self._thread_say(
             f"Thanks for adding the details, I have forwarded the message to the ticket. "
             "You could still @ me and add more details in this thread.")
@@ -115,15 +146,14 @@ class TicketHandler(BaseHandler):
         self._thread_info['messages'].append([self._event, self._params])
 
     def handle(self):
-        self._logger.info(f'Okay, got your event: {self._event}. message: {self._params}')
+        self._logger.info(
+            f'Okay, got your event: {self._event}. message: {self._params}')
         if self.state == 'NOT_STARTED':
             self._create_ticket()
             self.state = 'TICKET_CREATED'
-            self._logger.info('State change [NOT_STARTED] --> [TICKET_CREATED]')
         elif self.state == 'TICKET_CREATED':
             self._post_update()
             self._logger.info('Finished post an update')
-
 
         self._save_thread_info()
 

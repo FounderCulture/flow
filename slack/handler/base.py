@@ -62,5 +62,7 @@ class BaseHandler:
 
     @state.setter
     def state(self, value):
+        state_value_before = self._thread_info.get('state', '')
         self._thread_info['state'] = value
+        self._logger.info(f'State change: [{state_value_before}] -> [{value}]')
         self._save_thread_info()

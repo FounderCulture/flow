@@ -15,7 +15,8 @@ def get_part_of_day(h):
 class MeetingHandler(BaseHandler):
 
     def _init_thread_info(self):
-        return super()._init_thread_info().update({
+        super()._init_thread_info()
+        self._thread_info.update({
             'type': 'meeting',
             'state': 'NOT_STARTED'
         })
