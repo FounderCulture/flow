@@ -4,10 +4,12 @@ import os
 
 def upload_slack_file_to_s3(file, logger, bucket='flowbot'):
     import requests
+    url = file['url_private_download']
     responses = requests.get(
-        file['url_private_download'],
+        url,
         headers={'Authorization': 'Bearer %s' % os.environ['SLACK_BOT_TOKEN']})
-    object_key = str(hash(file['id'])) + '.png'
+    filename, file_extension = os.path.splitext(file['url_private_download'])
+    object_key = str(hash(url)) + file_extension
     object_name_to_upload = os.path.join('/tmp/', object_key)
     with open(object_name_to_upload, "wb") as f:
         f.write(responses.content)

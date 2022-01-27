@@ -56,6 +56,13 @@ class BaseHandler:
             text=text
         )
 
+    def _thread_react(self, emoji):
+        get_web_client_singleton().reactions_add(
+            channel=self._thread_info['channel'],
+            name=emoji,
+            timestamp=self._event['ts']
+        )
+
     @property
     def state(self):
         return self._thread_info['state']
