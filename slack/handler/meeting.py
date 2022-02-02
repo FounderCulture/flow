@@ -6,7 +6,7 @@ from datetime import date, datetime
 from smartcontext.flow.notion.client import get_database_id_from_url
 from smartcontext.flow.slack.handler.base import BaseHandler
 from smartcontext.flow.slack.singleton import get_notion_meta_db_singleton, get_notion_client_singleton, \
-    get_web_client_singleton
+    get_web_client_singleton, get_checkin_questions_db_singleton
 from smartcontext.flow.util.checkin_util import load_checkin_questions
 from smartcontext.flow.util.s3_util import upload_slack_file_to_s3
 from tinydb import Query
@@ -216,31 +216,125 @@ You could follow instruction <https://www.notion.so/How-to-set-up-the-FlowBot-to
                     "Thanks for telling us the answers of your checkin questions! I have saved it for "
                     "future reference. Hope you enjoyed the checkin question. Please start to discuss "
                     "your agenda.")
-                self._thread_react('thumbsup')
+                self._thread_react('flow')
                 self.state = 'IN_PROGRESS'
         elif self.state == 'IN_PROGRESS':
             # TODO: should capture it as meeting note
             self._logger.error('NOTE CAPTURE NOT IMPLEMENTED!!')
             # self._thread_say("Have captured it as meeting note!")
             self._post_update()
-            self._thread_react('thumbsup')
+            self._thread_react('flow')
 
 
 def _handle_checkin(say, event, logger, params):
-    question_file_path = '~/projects/smartcontext/flow/slack/checkin_questions.txt'
-    question_type = ''
+    question_type = 'normal'
+    CheckinQuery = Query()
+    checkin_questions_db = get_checkin_questions_db_singleton()
+
+    help_message = """
+    - `@Flow checkin` for normal questions.
+    - `@Flow checkin quick` to see quick questions.
+    - `@Flow checkin add <question>` to add a normal question
+    - `@Flow checkin add_quick <question>` to add a quick question
+    - `@Flow checkin remove <question or ID>` to remove a question from database.
+    - `@Flow checkin ls` to list all questions in the database. It will print many rows. Each row has the following
+         format.
+         `[19] {'question_type': 'normal', 'question': 'how do you pronounce "gif"?'}`
+         The integer in the bracket is the ID. The remaining contents are the question type and question itself.
+    - `@Flow checkin ls start,end` to list all questions whose IDs are in range of [start, end), where
+        start, end are two integers.
+    - `@Flow checkin reset` to drop all custom questions and use default checkin questions.
+    - `@Flow checkin help` to print this help message.
+"""
+
     if params is not None and len(params) >= 1:
-        if params[0] == 'quick':
-            question_file_path = '~/projects/smartcontext/flow/slack/quick_checkin_questions.txt'
-            question_type = 'quick '
+        question = ' '.join(params[1:])
+        sub_cmd = params[0]
+
+        if sub_cmd in ('add', 'add_quick', 'remove', 'ls', 'reset', 'help'):
+            if sub_cmd == 'help':
+                say(help_message)
+            if sub_cmd == 'reset':
+                preset_checkin_questions = load_checkin_questions(
+                    '~/projects/smartcontext/flow/slack/checkin_questions.txt')
+                preset_quick_checkin_questions = load_checkin_questions(
+                    '~/projects/smartcontext/flow/slack/quick_checkin_questions.txt'
+                )
+                all_checkin_questions_record = []
+                checkin_questions_db.drop_tables()
+                for q in preset_checkin_questions:
+                    all_checkin_questions_record.append({
+                        'question_type': 'normal',
+                        'question': q.lower()
+                    })
+                for q in preset_quick_checkin_questions:
+                    all_checkin_questions_record.append({
+                        'question_type': 'quick',
+                        'question': q.lower()
+                    })
+                db_results = checkin_questions_db.insert_multiple(
+                    all_checkin_questions_record)
+                say(f'I have deleted all old questions and inserted [{len(db_results)}] questions from default lists.'
+                    )
+            if sub_cmd == 'add':
+                db_results = checkin_questions_db.upsert(
+                    {
+                        'question': question,
+                        'question_type': 'normal'
+                    }, CheckinQuery.quesion == question)
+                say(f'Checkin question `{question}` has been added! Doc ID: {db_results}')
+            elif sub_cmd == 'add_quick':
+                db_results = checkin_questions_db.upsert(
+                    {
+                        'question': question,
+                        'question_type': 'quick'
+                    }, CheckinQuery.quesion == question)
+                say(f'Quick checkin question `{question}` has been added! Doc ID: {db_results}')
+            elif sub_cmd == 'remove':
+                # Try to remove a specific doc ID.
+                if len(params) > 1 and params[1].isdigit():
+                    db_results = checkin_questions_db.remove(doc_ids=[int(params[1])])
+                else:
+                    db_results = checkin_questions_db.remove(
+                        CheckinQuery.question == question)
+                if len(db_results) == 0:
+                    say(f'Cannot find exact match of the question `{question}` to remove')
+                else:
+                    say(f"Checkin question has been deleted! Removed doc IDs: {db_results}"
+                        )
+            elif sub_cmd == 'ls':
+                db_result = checkin_questions_db.all()
+                if len(params) > 1:
+                    if params[1].isdigit():
+                        start = int(params[1])
+                        end = start + 1
+                    elif ',' in params[1]:
+                        tokens = params[1].split(',')
+                        start = int(tokens[0])
+                        end = int(tokens[1])
+                    else:
+                        say(f'Unsupported parameter for `@Flcw checkin ls')
+
+                    db_result = [d for d in db_result if d.doc_id >= start and d.doc_id < end]
+                result = '\n'.join([f'[{q.doc_id}] {str(q)}' for q in db_result])
+                say(f'Checkin questions\n {result}')
+            return
+        elif sub_cmd == 'quick':
+            question_type = 'quick'
         else:
-            say("I don't understand what you said. I only support quick questions now. Please type "
-                "`@Flow checkin quick` to see quick questions and `@Flow checkin` for normal questions."
+            say(f"I don't understand what you said. I only support quick questions now. My help message {help_message}"
                 )
             return
 
-    checkin_questions = load_checkin_questions(question_file_path)
-    picked_question = random.choice(checkin_questions)
+    checkin_questions_result = checkin_questions_db.search(
+        CheckinQuery.question_type == question_type)
+    checkin_questions = []
+    if checkin_questions_result:
+        checkin_questions = [q['question'] for q in checkin_questions_result]
+
+    preset_checkin_questions = []
+    picked_question = random.choice(checkin_questions +
+                                    preset_checkin_questions)
     say(f"Well hello there! Here's a {question_type} check-in question to help you get into flow in your next meeting:"
         f"\n===================\n*{picked_question}*\n===================\n_Keep the check-in to less than "
         "10% of the overall meeting length!_")

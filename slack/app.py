@@ -33,6 +33,8 @@ def _help_message():
 
 *Connect more deeply with your team:*
 ===================    
+- `@Flow checkin help` I'll print the help message for managing checkin questions.
+
 - `@Flow checkin` I'll share a check-in question.
 
 - `@Flow checkin quick` I'll share _quick_ check-in question _(great for shorter meetings)_.

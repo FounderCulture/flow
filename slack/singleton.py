@@ -33,6 +33,12 @@ def get_thread_db_singleton():
         lambda: TinyDB(os.path.join(get_app_config_dir(), 'thread.json')))
 
 
+def get_checkin_questions_db_singleton():
+    return _get_singleton(
+        'CHECKIN_QUESTIONS_DB',
+        lambda: TinyDB(os.path.join(get_app_config_dir(), 'checkin_questions.json')))
+
+
 def get_app_singleton():
     return _get_singleton(
         'APP',
