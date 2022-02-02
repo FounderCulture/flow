@@ -11,16 +11,6 @@ class BaseHandler:
         self._logger = logger
         self._params = get_message_tokens(say, event, logger)
 
-        notion_meta = get_notion_meta_db_singleton()
-        NotionQuery = Query()
-        notion_db_id = notion_meta.search(NotionQuery.type == 'db_id')
-        if not notion_db_id:
-            say('I have not found any Notion DB. Do you want to configure one?'
-                'If so, please use `database <url>` to update database url.')
-        else:
-            notion_db_id = notion_db_id[0]['id']
-        self._notion_db_id = notion_db_id
-
         if thread_info is None:
             self._init_thread_info()
         else:
@@ -30,9 +20,6 @@ class BaseHandler:
         self._thread_info = {
             'channel': self._event['channel'],
             'thread_ts': self._event['event_ts'],
-            'notion_page': {
-                'id': self._notion_db_id,
-            },
             'messages': [],
             'type': None,
             'state': None,
@@ -44,7 +31,7 @@ class BaseHandler:
         ThreadQuery = Query()
         db_update_result = thread_db.upsert(
             thread_info, (ThreadQuery.thread_ts == thread_info['thread_ts'])
-            & (ThreadQuery.channel == thread_info['channel']))
+                         & (ThreadQuery.channel == thread_info['channel']))
         self._logger.error(f'Thread DB update results: {db_update_result}')
 
     def _thread_say(self, text):
@@ -73,3 +60,28 @@ class BaseHandler:
         self._thread_info['state'] = value
         self._logger.info(f'State change: [{state_value_before}] -> [{value}]')
         self._save_thread_info()
+
+
+class NotionBaseHandler(BaseHandler):
+    def __init__(self, say, event, logger, thread_info=None):
+        notion_meta = get_notion_meta_db_singleton()
+        NotionQuery = Query()
+        notion_db_id = notion_meta.search(NotionQuery.type == 'db_id')
+        if not notion_db_id:
+            say('I have not found any Notion DB. Do you want to configure one?'
+                'If so, please use `database <url>` to update database url.')
+        else:
+            notion_db_id = notion_db_id[0]['id']
+        self._notion_db_id = notion_db_id
+
+        super().__init__(say, event, logger, thread_info)
+
+
+
+    def _init_thread_info(self):
+        super()._init_thread_info()
+        self._thread_info.update({
+            'notion_page': {
+                'id': self._notion_db_id,
+            },
+        })

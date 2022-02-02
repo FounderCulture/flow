@@ -1,10 +1,10 @@
 from smartcontext.flow.constant import FLOW_BUG_FEATURE_DB_ID
-from smartcontext.flow.slack.handler.base import BaseHandler
-from smartcontext.flow.slack.singleton import get_notion_client_singleton, get_app_singleton, get_web_client_singleton
+from smartcontext.flow.slack.handler.base import NotionBaseHandler
+from smartcontext.flow.slack.singleton import get_notion_client_singleton, get_web_client_singleton
 from smartcontext.flow.util.s3_util import upload_slack_file_to_s3
 
 
-class TicketHandler(BaseHandler):
+class TicketHandler(NotionBaseHandler):
     TICKET_TYPE = None
 
     def _init_thread_info(self):

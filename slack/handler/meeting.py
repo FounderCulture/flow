@@ -4,7 +4,7 @@ import random
 import re
 from datetime import date, datetime
 from smartcontext.flow.notion.client import get_database_id_from_url
-from smartcontext.flow.slack.handler.base import BaseHandler
+from smartcontext.flow.slack.handler.base import BaseHandler, NotionBaseHandler
 from smartcontext.flow.slack.singleton import get_notion_meta_db_singleton, get_notion_client_singleton, \
     get_web_client_singleton, get_checkin_questions_db_singleton
 from smartcontext.flow.util.checkin_util import load_checkin_questions
@@ -17,7 +17,7 @@ def get_part_of_day(h):
             if 12 <= h <= 17 else "evening" if 18 <= h <= 22 else "night")
 
 
-class MeetingHandler(BaseHandler):
+class MeetingHandler(NotionBaseHandler):
     def _init_thread_info(self):
         super()._init_thread_info()
         self._thread_info.update({'type': 'meeting', 'state': 'NOT_STARTED'})
@@ -247,6 +247,29 @@ def _handle_checkin(say, event, logger, params):
     - `@Flow checkin help` to print this help message.
 """
 
+    def _reset_database():
+        preset_checkin_questions = load_checkin_questions(
+            '~/projects/smartcontext/flow/slack/checkin_questions.txt')
+        preset_quick_checkin_questions = load_checkin_questions(
+            '~/projects/smartcontext/flow/slack/quick_checkin_questions.txt'
+        )
+        all_checkin_questions_record = []
+        checkin_questions_db.drop_tables()
+        for q in preset_checkin_questions:
+            all_checkin_questions_record.append({
+                'question_type': 'normal',
+                'question': q.lower()
+            })
+        for q in preset_quick_checkin_questions:
+            all_checkin_questions_record.append({
+                'question_type': 'quick',
+                'question': q.lower()
+            })
+        db_results = checkin_questions_db.insert_multiple(
+            all_checkin_questions_record)
+        say(f'I have deleted all old questions and inserted [{len(db_results)}] questions from default lists.'
+            )
+
     if params is not None and len(params) >= 1:
         question = ' '.join(params[1:])
         sub_cmd = params[0]
@@ -255,27 +278,8 @@ def _handle_checkin(say, event, logger, params):
             if sub_cmd == 'help':
                 say(help_message)
             if sub_cmd == 'reset':
-                preset_checkin_questions = load_checkin_questions(
-                    '~/projects/smartcontext/flow/slack/checkin_questions.txt')
-                preset_quick_checkin_questions = load_checkin_questions(
-                    '~/projects/smartcontext/flow/slack/quick_checkin_questions.txt'
-                )
-                all_checkin_questions_record = []
-                checkin_questions_db.drop_tables()
-                for q in preset_checkin_questions:
-                    all_checkin_questions_record.append({
-                        'question_type': 'normal',
-                        'question': q.lower()
-                    })
-                for q in preset_quick_checkin_questions:
-                    all_checkin_questions_record.append({
-                        'question_type': 'quick',
-                        'question': q.lower()
-                    })
-                db_results = checkin_questions_db.insert_multiple(
-                    all_checkin_questions_record)
-                say(f'I have deleted all old questions and inserted [{len(db_results)}] questions from default lists.'
-                    )
+                _reset_database()
+
             if sub_cmd == 'add':
                 db_results = checkin_questions_db.upsert(
                     {
@@ -331,6 +335,9 @@ def _handle_checkin(say, event, logger, params):
     checkin_questions = []
     if checkin_questions_result:
         checkin_questions = [q['question'] for q in checkin_questions_result]
+    if len(checkin_questions) == 0:
+        _reset_database()
+        _handle_checkin(say, event, logger, params)
 
     preset_checkin_questions = []
     picked_question = random.choice(checkin_questions +
