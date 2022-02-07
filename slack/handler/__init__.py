@@ -1,5 +1,7 @@
 from smartcontext.flow.slack.handler.base import BaseHandler
-from smartcontext.flow.slack.handler.meeting import _handle_checkin, MeetingHandler, CheckinHandler
+from smartcontext.flow.slack.handler.help import HelpHandler
+from smartcontext.flow.slack.handler.meeting import MeetingHandler
+from smartcontext.flow.slack.handler.checkin import CheckinHandler
 from smartcontext.flow.slack.handler.ticket import BugHandler, FeatureHandler
 from smartcontext.flow.slack.singleton import get_thread_db_singleton
 from smartcontext.flow.util.app_util import get_help_message
@@ -11,6 +13,7 @@ CMD_HANDLERS = {
     'bug': BugHandler,
     'feature': FeatureHandler,
     'meeting': MeetingHandler,
+    'help': HelpHandler,
 }
 
 
@@ -36,18 +39,25 @@ thread created by me or my memory has been cleared. Would you mind start a new t
         thread_info = thread_info[0]
 
     handler = create_handler(thread_info, say, event, logger)
+    # handler.state = 'THREAD'
     handler.handle()
 
 
 def handle_channel_message(say, event, logger):
     message_tokens = get_message_tokens(say, event, logger)
-    cmd = message_tokens[0]
+    if not message_tokens:
+        cmd = 'help'
+    else:
+        cmd = message_tokens[0]
+
     if cmd not in CMD_HANDLERS:
         say('Sorry, I cannot understand you. Here is my help message.')
         say(get_help_message())
         return
 
-    CMD_HANDLERS[cmd](say, event, logger).handle()
+    handler = CMD_HANDLERS[cmd](say, event, logger)
+    # handler.state = 'CHANNEL'
+    handler.handle()
 
 
 def is_thread_message(event):

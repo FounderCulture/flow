@@ -5,11 +5,19 @@ from tinydb import Query
 
 
 class BaseHandler:
-    def __init__(self, say, event, logger, thread_info=None):
+    CMD = ''
+    def __init__(self, say, event, logger, thread_info=None, params=None):
         self._say = say
         self._event = event
         self._logger = logger
-        self._params = get_message_tokens(say, event, logger)
+        if params is not None:
+            self._params = params
+        else:
+            self._params = get_message_tokens(say, event, logger)
+
+        # Remove the redundant command params if it exists.
+        if len(self._params) > 0 and self._params[0] == self.CMD:
+            self._params = self._params[1:]
 
         if thread_info is None:
             self._init_thread_info()

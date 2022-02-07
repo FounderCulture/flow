@@ -4,20 +4,22 @@ import random
 import re
 from datetime import date, datetime
 from smartcontext.flow.notion.client import get_database_id_from_url
-from smartcontext.flow.slack.handler.base import BaseHandler, NotionBaseHandler
+from smartcontext.flow.slack.handler.checkin import CheckinHandler
+from smartcontext.flow.slack.handler.base import NotionBaseHandler
 from smartcontext.flow.slack.singleton import get_notion_meta_db_singleton, get_notion_client_singleton, \
-    get_web_client_singleton, get_checkin_questions_db_singleton
-from smartcontext.flow.util.checkin_util import load_checkin_questions
+    get_web_client_singleton
 from smartcontext.flow.util.s3_util import upload_slack_file_to_s3
 from tinydb import Query
 
 
 def get_part_of_day(h):
     return ("morning" if 5 <= h <= 11 else "afternoon"
-            if 12 <= h <= 17 else "evening" if 18 <= h <= 22 else "night")
+    if 12 <= h <= 17 else "evening" if 18 <= h <= 22 else "night")
 
 
 class MeetingHandler(NotionBaseHandler):
+    CMD = 'meeting'
+
     def _init_thread_info(self):
         super()._init_thread_info()
         self._thread_info.update({'type': 'meeting', 'state': 'NOT_STARTED'})
@@ -63,14 +65,9 @@ class MeetingHandler(NotionBaseHandler):
                 properties=None,
                 children=None)
             notion_url = response['url']
-
-            say_event = self._say(
-                f""":butterfly: Hi there! Let's get you into flow for your upcoming meeting:
-    ===================
-    - Horray! I created this Notion meeting note for you: <{notion_url}|{title}>
-    ===================
-    _If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_
-            """)
+            say_event = self._say(f""":thread: *[Meeting Note]*
+Hooray! I created this Notion meeting note for you: <{notion_url}|{title}>. Please reply in this thread to add meeting notes."""
+                                  )
         except Exception as e:
             self._logger.error(
                 f'Found an error when creating Notion page: {e}')
@@ -83,26 +80,25 @@ You could follow instruction <https://www.notion.so/How-to-set-up-the-FlowBot-to
 """)
             return False
 
+        self._thread_react('flow')
+
         self._thread_info.update({
             'thread_ts': say_event['ts'],
             'channel': self._event['channel'],
             'title': title,
             'messages': [],
             'notion_page': response,
-            'state': 'THREAD_CREATED'
+            'state': 'IN_PROGRESS'
         })
         self._save_thread_info(self._thread_info)
+        self._thread_say("Please add your meeting notes below. :point_down:")
 
         return True
 
     def _post_checkin_question(self):
-        checkin_questions = load_checkin_questions()
-        picked_question = random.choice(checkin_questions)
-        self._thread_say(
-            f"You can start your meeting with this check-in question: *{picked_question}*. "
-            f"If you want a quick one. Please type `@Flow checkin quick` in this thread."
-        )
-        self.state = 'CHECKIN_QUESTION_ASKED'
+        handler = CheckinHandler(self._say, self._event, self._logger,
+                                 params=[])
+        handler.handle()
         return True
 
     def _post_update(self):
@@ -198,170 +194,20 @@ You could follow instruction <https://www.notion.so/How-to-set-up-the-FlowBot-to
         if self.state == 'NOT_STARTED':
             # Update database is possible only for the channel command (not within thread).
             if self._is_database_update_cmd():
-                return self._handle_database()
-            return self._create_meeting_note() and self._post_checkin_question(
-            )
-        elif self.state in ('THREAD_CREATED', 'CHECKIN_QUESTION_ASKED'):
-            # People try to ask a new checkin question.
-            if self._params is not None and self._params[0] == 'checkin':
-                _handle_checkin(self._thread_say, self._event, self._logger,
-                                self._params[1:])
-            # People are trying to answer checkin question.
-            else:
-                # _process_thread_info(self._thread_say, self._event, self._logger, self._params, self._thread_info)
-                # TODO: we should send the message to some database to store.
-                self._logger.error('CHECKIN CAPTURE NOT IMPLEMENTED!!')
-                self._post_update()
-                self._thread_say(
-                    "Thanks for telling us the answers of your checkin questions! I have saved it for "
-                    "future reference. Hope you enjoyed the checkin question. Please start to discuss "
-                    "your agenda.")
-                self._thread_react('flow')
-                self.state = 'IN_PROGRESS'
+                self._handle_database()
+
+            self._say(
+                "Hi there! Let's get you into flow for your upcoming meeting. I will create one thread for"
+                " each part of the meeting. Please follow the help message in each thread.\n"
+                "_If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_")
+            self._post_checkin_question()
+            self._create_meeting_note()
         elif self.state == 'IN_PROGRESS':
             # TODO: should capture it as meeting note
             self._logger.error('NOTE CAPTURE NOT IMPLEMENTED!!')
-            # self._thread_say("Have captured it as meeting note!")
             self._post_update()
             self._thread_react('flow')
-
-
-def _handle_checkin(say, event, logger, params):
-    question_type = 'normal'
-    CheckinQuery = Query()
-    checkin_questions_db = get_checkin_questions_db_singleton()
-
-    help_message = """
-    - `@Flow checkin` for normal questions.
-    - `@Flow checkin quick` to see quick questions.
-    - `@Flow checkin add <question>` to add a normal question
-    - `@Flow checkin add_quick <question>` to add a quick question
-    - `@Flow checkin remove <question or ID>` to remove a question from database.
-    - `@Flow checkin ls` to list all questions in the database. It will print many rows. Each row has the following
-         format.
-         `[19] {'question_type': 'normal', 'question': 'how do you pronounce "gif"?'}`
-         The integer in the bracket is the ID. The remaining contents are the question type and question itself.
-    - `@Flow checkin ls start,end` to list all questions whose IDs are in range of [start, end), where
-        start, end are two integers.
-    - `@Flow checkin reset` to drop all custom questions and use default checkin questions.
-    - `@Flow checkin help` to print this help message.
-"""
-
-    def _reset_database():
-        preset_checkin_questions = load_checkin_questions(
-            '~/projects/smartcontext/flow/slack/checkin_questions.txt')
-        preset_quick_checkin_questions = load_checkin_questions(
-            '~/projects/smartcontext/flow/slack/quick_checkin_questions.txt'
-        )
-        all_checkin_questions_record = []
-        checkin_questions_db.drop_tables()
-        for q in preset_checkin_questions:
-            all_checkin_questions_record.append({
-                'question_type': 'normal',
-                'question': q.lower()
-            })
-        for q in preset_quick_checkin_questions:
-            all_checkin_questions_record.append({
-                'question_type': 'quick',
-                'question': q.lower()
-            })
-        db_results = checkin_questions_db.insert_multiple(
-            all_checkin_questions_record)
-        say(f'I have deleted all old questions and inserted [{len(db_results)}] questions from default lists.'
+        else:
+            self._say(
+                f'Flow is in inconsistent state {self.state}. Please rerun the command in a new channel message.'
             )
-
-    if params is not None and len(params) >= 1:
-        question = ' '.join(params[1:])
-        sub_cmd = params[0]
-
-        if sub_cmd in ('add', 'add_quick', 'remove', 'ls', 'reset', 'help'):
-            if sub_cmd == 'help':
-                say(help_message)
-            if sub_cmd == 'reset':
-                _reset_database()
-
-            if sub_cmd == 'add':
-                db_results = checkin_questions_db.upsert(
-                    {
-                        'question': question,
-                        'question_type': 'normal'
-                    }, CheckinQuery.quesion == question)
-                say(f'Checkin question `{question}` has been added! Doc ID: {db_results}')
-            elif sub_cmd == 'add_quick':
-                db_results = checkin_questions_db.upsert(
-                    {
-                        'question': question,
-                        'question_type': 'quick'
-                    }, CheckinQuery.quesion == question)
-                say(f'Quick checkin question `{question}` has been added! Doc ID: {db_results}')
-            elif sub_cmd == 'remove':
-                # Try to remove a specific doc ID.
-                if len(params) > 1 and params[1].isdigit():
-                    db_results = checkin_questions_db.remove(doc_ids=[int(params[1])])
-                else:
-                    db_results = checkin_questions_db.remove(
-                        CheckinQuery.question == question)
-                if len(db_results) == 0:
-                    say(f'Cannot find exact match of the question `{question}` to remove')
-                else:
-                    say(f"Checkin question has been deleted! Removed doc IDs: {db_results}"
-                        )
-            elif sub_cmd == 'ls':
-                db_result = checkin_questions_db.all()
-                if len(params) > 1:
-                    if params[1].isdigit():
-                        start = int(params[1])
-                        end = start + 1
-                    elif ',' in params[1]:
-                        tokens = params[1].split(',')
-                        start = int(tokens[0])
-                        end = int(tokens[1])
-                    else:
-                        say(f'Unsupported parameter for `@Flcw checkin ls')
-
-                    db_result = [d for d in db_result if d.doc_id >= start and d.doc_id < end]
-                result = '\n'.join([f'[{q.doc_id}] {str(q)}' for q in db_result])
-                say(f'Checkin questions\n {result}')
-            return
-        elif sub_cmd == 'quick':
-            question_type = 'quick'
-        else:
-            say(f"I don't understand what you said. I only support quick questions now. My help message {help_message}"
-                )
-            return
-
-    checkin_questions_result = checkin_questions_db.search(
-        CheckinQuery.question_type == question_type)
-    checkin_questions = []
-    if checkin_questions_result:
-        checkin_questions = [q['question'] for q in checkin_questions_result]
-    if len(checkin_questions) == 0:
-        _reset_database()
-        _handle_checkin(say, event, logger, params)
-
-    preset_checkin_questions = []
-    picked_question = random.choice(checkin_questions +
-                                    preset_checkin_questions)
-    say(f"Well hello there! Here's a {question_type} check-in question to help you get into flow in your next meeting:"
-        f"\n===================\n*{picked_question}*\n===================\n_Keep the check-in to less than "
-        "10% of the overall meeting length!_")
-
-
-class CheckinHandler(BaseHandler):
-    def _init_thread_info(self):
-        super()._init_thread_info()
-        self._thread_info.update({'type': 'checkin', 'state': 'CHANNEL'})
-
-    def handle(self):
-        if len(self._params) < 1:
-            params = None
-        else:
-            params = self._params[1:]
-        if self.state == 'CHANNEL':
-            _handle_checkin(self._say, self._event, self._logger, params)
-            self.state = 'THREAD'
-        elif self.state == 'THREAD':
-            _handle_checkin(self._thread_say, self._event, self._logger,
-                            params)
-
-        self._save_thread_info()

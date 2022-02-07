@@ -39,6 +39,12 @@ def get_checkin_questions_db_singleton():
         lambda: TinyDB(os.path.join(get_app_config_dir(), 'checkin_questions.json')))
 
 
+def get_user_profile_db_singleton():
+    return _get_singleton(
+        'USER_PROFILE_DB',
+        lambda: TinyDB(os.path.join(get_app_config_dir(), 'user_profile.json')))
+
+
 def get_app_singleton():
     return _get_singleton(
         'APP',
