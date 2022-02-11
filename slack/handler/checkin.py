@@ -145,7 +145,7 @@ class CheckinHandler(BaseHandler):
         user_checkin_info = get_user_checkin_info(user)
         message = ''
         for record in user_checkin_info:
-            message += f"\n Q: {record['checkin_question']}\n \t A: {record['checkin_answer']}"
+            message += f"\n *Q: {record['checkin_question']}*\n \t A: {record['checkin_answer']}"
         self._say(f'Checkin info for user `{user}` is {message}')
 
     def answer_checkin_question(self, params):
@@ -158,7 +158,7 @@ class CheckinHandler(BaseHandler):
         if 'files' in self._event:
             for i, file in enumerate(self._event['files']):
                 _, s3_url = upload_slack_file_to_s3(file, self._logger)
-                checkin_answer += f'attachment {i}: {s3_url}'
+                checkin_answer += f' | <{s3_url}|[attachment {i}]>'
 
         db_update_result = update_user_checkin_question(
             user, checkin_question, checkin_answer)
@@ -167,8 +167,8 @@ class CheckinHandler(BaseHandler):
         self._thread_say(
             f'Thank you for answering the checkin questions! I have saved the following entry for `{user}`:\n'
             '========================\n'
-            f'Q: `{checkin_question}`\n'
-            f'A: `{checkin_answer}`\n'
+            f'*Q: {checkin_question}*\n'
+            f'A: {checkin_answer}\n'
             '======================\n'
             f'If you want to check all answers for `{user}`. Please type `@Flow checkin show {user}` '
             'as a channel message.')
@@ -266,5 +266,6 @@ class CheckinHandler(BaseHandler):
         self._logger.warning(
             f'Updated the thread_info to be : {self._thread_info}')
         self._thread_say(
-            "To answer checkin questions, please reply using `@Flow answer <user> <answer>` below. :point_down:"
+            "To answer checkin questions, please reply using `@Flow answer <user> <answer>` below. :point_down: "
+            "Tutorial: https://share.getcloudapp.com/GGuEeOOD ."
         )
