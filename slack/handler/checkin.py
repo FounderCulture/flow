@@ -2,6 +2,7 @@ import random
 from smartcontext.flow.slack.handler import BaseHandler
 from smartcontext.flow.slack.singleton import get_checkin_questions_db_singleton, get_user_profile_db_singleton
 from smartcontext.flow.util.checkin_util import load_checkin_questions
+from smartcontext.flow.util.s3_util import upload_slack_file_to_s3
 from tinydb import Query
 
 
@@ -152,6 +153,13 @@ class CheckinHandler(BaseHandler):
         # Update the checkin question database.
         user = _normalize_user(params.pop(0))
         checkin_answer = ' '.join(params)
+
+        # If there are files in the event, we will also update it S3 and attach the URL
+        if 'files' in self._event:
+            for i, file in enumerate(self._event['files']):
+                _, s3_url = upload_slack_file_to_s3(file, self._logger)
+                checkin_answer += f'attachment {i}: {s3_url}'
+
         db_update_result = update_user_checkin_question(
             user, checkin_question, checkin_answer)
         self._logger.info(f'Updated db_update_result: {db_update_result}')
