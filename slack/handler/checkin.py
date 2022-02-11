@@ -40,8 +40,9 @@ class CheckinHandler(BaseHandler):
         - `@Flow checkin ls start,end` to list all questions whose IDs are in range of [start, end), where
             start, end are two integers.
         - `@Flow checkin reset` to drop all custom questions and use default checkin questions.
-        - `@Flow checkin show <user>` to list all checkin questions and answer of one user.
         - `@Flow checkin all_user` to list all users who have at least one check in question answered.
+        - `@Flow checkin show <user>` to list all checkin questions and answer of one user.
+        - `@Flow checkin remove_user <user>` to remove all information about one user.
         - `@Flow checkin help` to print this help message.
     """
 
@@ -125,6 +126,14 @@ class CheckinHandler(BaseHandler):
         result = '\n'.join([f'[{q.doc_id}] {str(q)}' for q in db_result])
         self._say(f'Checkin questions\n {result}')
 
+    def remove_user(self, params):
+        user = params.pop(0)
+        user_profile = get_user_profile_db_singleton()
+        UserQuery = Query()
+        db_remove_result = user_profile.remove((UserQuery.user_id == user))
+        self._say(f'The user {user} has been removed! DB update result {db_remove_result}.')
+        return db_remove_result
+
     def show_user_checkin_info(self, params):
         user = params.pop(0)
         user_checkin_info = get_user_checkin_info(user)
@@ -173,6 +182,10 @@ class CheckinHandler(BaseHandler):
                 if sub_cmd == 'help':
                     self._say(self.HELP_MESSAGE)
                 elif sub_cmd == 'reset':
+                    if not params or params[0] != 'confirm':
+                        self._say('Please run `@Flow reset confirm` to confirm you want to reset data. '
+                                  'The operation is not reversible.')
+                        return
                     self._reset_database()
                 elif sub_cmd == 'add':
                     self.add_checkin_question(params, 'normal')
@@ -184,6 +197,8 @@ class CheckinHandler(BaseHandler):
                     self.list_checkin_questions(params)
                 elif sub_cmd == 'show':
                     self.show_user_checkin_info(params)
+                elif sub_cmd == 'remove_user':
+                    self.remove_user(params)
                 elif sub_cmd == 'all_user':
                     self.show_all_user(params)
                 else:
