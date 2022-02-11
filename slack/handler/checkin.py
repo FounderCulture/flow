@@ -5,6 +5,11 @@ from smartcontext.flow.util.checkin_util import load_checkin_questions
 from tinydb import Query
 
 
+def _normalize_user(input):
+    """Normalize user ID"""
+    return ''.join(c for c in input.lower() if c.isalnum())
+
+
 def update_user_checkin_question(user, checkin_question, checkin_answer):
     user_profile = get_user_profile_db_singleton()
     UserQuery = Query()
@@ -14,7 +19,7 @@ def update_user_checkin_question(user, checkin_question, checkin_answer):
             'checkin_question': checkin_question,
             'checkin_answer': checkin_answer,
         }, (UserQuery.user_id == user) &
-        (UserQuery.checkin_question == checkin_question))
+           (UserQuery.checkin_question == checkin_question))
     return db_update_result
 
 
@@ -75,7 +80,7 @@ class CheckinHandler(BaseHandler):
         )
 
     def add_checkin_question(self, params, question_type):
-        question = ' '.join(params)
+        question = ' '.join(params).lower()
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
         db_results = checkin_questions_db.upsert(
@@ -127,7 +132,7 @@ class CheckinHandler(BaseHandler):
         self._say(f'Checkin questions\n {result}')
 
     def remove_user(self, params):
-        user = params.pop(0)
+        user = _normalize_user(params.pop(0))
         user_profile = get_user_profile_db_singleton()
         UserQuery = Query()
         db_remove_result = user_profile.remove((UserQuery.user_id == user))
@@ -135,7 +140,7 @@ class CheckinHandler(BaseHandler):
         return db_remove_result
 
     def show_user_checkin_info(self, params):
-        user = params.pop(0)
+        user = _normalize_user(params.pop(0))
         user_checkin_info = get_user_checkin_info(user)
         message = ''
         for record in user_checkin_info:
@@ -145,19 +150,20 @@ class CheckinHandler(BaseHandler):
     def answer_checkin_question(self, params):
         checkin_question = self._thread_info['checkin_question']
         # Update the checkin question database.
-        user = params.pop(0).lower()
+        user = _normalize_user(params.pop(0))
         checkin_answer = ' '.join(params)
         db_update_result = update_user_checkin_question(
             user, checkin_question, checkin_answer)
         self._logger.info(f'Updated db_update_result: {db_update_result}')
         self._thread_react('flow')
-        self._thread_say(f'Thank you for answering the checkin questions! I have saved the following entry for `{user}`:\n'
-                         '========================\n'
-                         f'Q: `{checkin_question}`\n'
-                         f'A: `{checkin_answer}`\n'
-                         '======================\n'
-                         f'If you want to check all answers for `{user}`. Please type `@Flow checkin show {user}` '
-                         'as a channel message.')
+        self._thread_say(
+            f'Thank you for answering the checkin questions! I have saved the following entry for `{user}`:\n'
+            '========================\n'
+            f'Q: `{checkin_question}`\n'
+            f'A: `{checkin_answer}`\n'
+            '======================\n'
+            f'If you want to check all answers for `{user}`. Please type `@Flow checkin show {user}` '
+            'as a channel message.')
 
     def show_all_user(self, params):
         user_profile = get_user_profile_db_singleton()
