@@ -244,7 +244,8 @@ class CheckinHandler(BaseHandler):
             ]
         if len(checkin_questions) == 0:
             self._reset_database()
-            self._start_checkin_thread(say)
+            self._start_checkin_thread(say, question_type)
+            return
 
         preset_checkin_questions = []
         picked_question = random.choice(checkin_questions +
