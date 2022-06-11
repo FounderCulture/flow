@@ -32,7 +32,6 @@ sklearn
 appnope
 tokenizers
 transformers
-torch
 pivottablejs
 six~=1.15.0
 cachetools>=4.0
