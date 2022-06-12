@@ -24,20 +24,18 @@ class OpenAiHandler(BaseHandler):
             type=float,
             help=
             'The temperature. 0 means almost deterministic and 1 means random. The default value is 0.0',
-            default=0.0
-        )
-        parser.add_argument('--model',
-                            type=str,
-                            help='The model type. The default value is text-davinci-002',
-                            default='text-davinci-002')
+            default=0.0)
+        parser.add_argument(
+            '--model',
+            type=str,
+            help='The model type. The default value is text-davinci-002',
+            default='text-davinci-002')
         parser.add_argument('--action',
                             type=str,
                             help='The action type. The default value is Tl;dr',
                             default='Tl;dr')
         if len(params) > 0 and 'help' == params[0]:
-            self._thread_say(
-                parser.format_help()
-            )
+            self._thread_say(parser.format_help())
             return
 
         args, unknown = parser.parse_known_args(params)
@@ -71,7 +69,11 @@ class OpenAiHandler(BaseHandler):
             self._thread_say(f'Got error: {e}')
             return
 
-        tldr = result['choices'][0]['text']
-        self._thread_say(
-            f"{tldr}"
-        )
+        result_text = result['choices'][0]['text']
+        logging.info(f'result: {result}')
+        if not result_text:
+            self._thread_say(
+                f"Oops, I cannot generate any new things based on your prompt. Try again with a different one"
+            )
+        else:
+            self._thread_say(f"{result_text}")
