@@ -2,6 +2,7 @@ from smartcontext.flow.slack.handler.base import BaseHandler
 from smartcontext.flow.slack.handler.help import HelpHandler
 from smartcontext.flow.slack.handler.meeting import MeetingHandler
 from smartcontext.flow.slack.handler.checkin import CheckinHandler
+from smartcontext.flow.slack.handler.openai import OpenAiHandler
 from smartcontext.flow.slack.handler.ticket import BugHandler, FeatureHandler
 from smartcontext.flow.slack.singleton import get_thread_db_singleton
 from smartcontext.flow.util.app_util import get_help_message
@@ -14,6 +15,7 @@ CMD_HANDLERS = {
     'feature': FeatureHandler,
     'meeting': MeetingHandler,
     'help': HelpHandler,
+    'openai': OpenAiHandler
 }
 
 
