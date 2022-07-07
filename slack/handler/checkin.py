@@ -267,6 +267,5 @@ class CheckinHandler(BaseHandler):
         self._logger.warning(
             f'Updated the thread_info to be : {self._thread_info}')
         self._thread_say(
-            "To answer checkin questions, please reply using `@Flow answer <user> <answer>` below. :point_down: "
-            "Tutorial: https://share.getcloudapp.com/GGuEeOOD ."
+            "To answer this checkin questions, reply using `@Flow answer [@username] [their answer]` below. :point_down: "
         )
