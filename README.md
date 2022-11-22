@@ -12,7 +12,7 @@ We end up with Zoom fatigue, stuck in a cycle of Level 1 operational meetings an
 
 However, it is possible to build an intentional culture for distributed teams that creates time & space for these rich human interactions to happen over digital screens. And today, we're announcing the beta availability of a tool several FounderCulture members are building and using, called Flow, to do exactly that. Thank you Jing Conan Wang , Asa Schachar and Eric Meadows for being early builders, testers and adopters of this tool to increase human connection in each of our companies.
 
-Learn more at https://go.founderculture.net/introducing-flow
+## Learn more at https://go.founderculture.net/introducing-flow
 
 How to use Flow:
 =======
