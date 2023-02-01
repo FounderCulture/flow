@@ -199,7 +199,7 @@ You could follow instruction <https://www.notion.so/How-to-set-up-the-FlowBot-to
             self._say(
                 "Hi there! Let's get you into flow for your upcoming meeting. I will create one thread for"
                 " each part of the meeting. Please follow the help message in each thread.\n"
-                "_If you need any more help, or have ideas, text DROdio @ +1.202.250.3846_")
+                "_If you need any more help, or have ideas, go to ___")
             self._post_checkin_question()
             self._create_meeting_note()
         elif self.state == 'IN_PROGRESS':
