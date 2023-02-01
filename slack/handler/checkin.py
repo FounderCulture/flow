@@ -81,7 +81,8 @@ class CheckinHandler(BaseHandler):
         )
 
     def add_checkin_question(self, params, question_type):
-        question = ' '.join(params).lower()
+        question = ' '.join(params)
+        #.lower()
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
         db_results = checkin_questions_db.upsert(
