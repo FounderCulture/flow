@@ -113,6 +113,29 @@ class CheckinHandler(BaseHandler):
                 f"Checkin question has been deleted! Removed doc IDs: {db_results}"
             )
 
+    def replace_checkin_question(self, params, question_type):
+        
+
+        question = ' '.join(params)
+        print(question)
+        self._say(
+                f"{question}"
+        )
+
+        #self.remove_checkin_question(params)
+        #self.add_checkin_question(params, question_type)
+        
+
+        #@Flow checkin replace from question1 to question2
+        #With ID: @Flow checkin replace from ID to question2
+        #@Flow checkin replace from What did you eat today? to What did you have for lunch?
+        #@Flow checkin replace_quick from What did you eat today? to What did you have for lunch?
+
+
+        #1 check whether question1 exists
+        #2 
+
+
     def list_checkin_questions(self, params):
         checkin_questions_db = get_checkin_questions_db_singleton()
         db_result = checkin_questions_db.all()
