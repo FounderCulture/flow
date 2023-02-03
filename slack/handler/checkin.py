@@ -113,6 +113,18 @@ class CheckinHandler(BaseHandler):
                 f"Checkin question has been deleted! Removed doc IDs: {db_results}"
             )
 
+
+    def replace_checkin_question(self, params):
+        
+
+        question = ' '.join(params)
+        print(question)
+        print(question_type)
+        self._say(
+                f"Question: {question}"
+        )
+
+    
     def replace_checkin_question(self, params, question_type):
         
 
@@ -120,7 +132,7 @@ class CheckinHandler(BaseHandler):
         print(question)
         print(question_type)
         self._say(
-                f"{question}"
+                f"Question: {question}"
         )
         
 
