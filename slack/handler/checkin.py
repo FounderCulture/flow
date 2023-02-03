@@ -118,9 +118,11 @@ class CheckinHandler(BaseHandler):
 
         question = ' '.join(params)
         print(question)
+        print(question_type)
         self._say(
                 f"{question}"
         )
+        
 
         #self.remove_checkin_question(params)
         #self.add_checkin_question(params, question_type)
@@ -231,6 +233,10 @@ class CheckinHandler(BaseHandler):
                     self.add_checkin_question(params, 'quick')
                 elif sub_cmd == 'remove':
                     self.remove_checkin_question(params)
+                elif sub_cmd == 'replace':
+                    self.replace_checkin_question(self, params, 'normal')
+                elif sub_cmd == 'replace_quick':
+                    self.replace_checkin_question(self, params, 'quick')
                 elif sub_cmd == 'ls':
                     self.list_checkin_questions(params)
                 elif sub_cmd == 'show':
