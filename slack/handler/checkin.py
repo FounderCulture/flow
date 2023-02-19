@@ -119,19 +119,30 @@ class CheckinHandler(BaseHandler):
     def replace_checkin_question(self, params, question_type):
         prev_question = ' '.join(params[1:params.index('new')])
         new_question = ' '.join(params[params.index('new')+1:])
-        checkin_questions_db = get_checkin_questions_db_singleton()
-        CheckinQuery = Query()
-        prev_question_result = checkin_questions_db.search(
-            CheckinQuery.question == prev_question and CheckinQuery.question_type == question_type)
-        if prev_question_result:
-            db_results = checkin_questions_db.update(
-                {'question': new_question},
-                CheckinQuery.question == prev_question and CheckinQuery.question_type == question_type)
-            self._say(
-                f"Checkin question has been updated! Old question: {prev_question}. New question: {new_question}. Doc ID: {db_results}")
-        else:
-            self._say(
-                f"Cannot find exact match of the question `{prev_question}` to replace with type {question_type}")
+
+        self._say(
+                f'Previous Question: `{prev_question}`'
+                f'New Question: `{new_question}`'
+            )
+
+        self.remove_checkin_question(prev_question, question_type)
+        self.add_checkin_question(new_question, question_type)
+
+        
+
+
+    
+        #prev_question_result = checkin_questions_db.search(
+        #    CheckinQuery.question == prev_question and CheckinQuery.question_type == question_type)
+        #if prev_question_result:
+        #    db_results = checkin_questions_db.update(
+        #        {'question': new_question},
+        #        CheckinQuery.question == prev_question and CheckinQuery.question_type == question_type)
+        #   self._say(
+        #      f"Checkin question has been updated! Old question: {prev_question}. New question: {new_question}. Doc ID: {db_results}")
+        #else:
+        #    self._say(
+        #        f"Cannot find exact match of the question `{prev_question}` to replace with type {question_type}")
 
 
 
@@ -266,8 +277,10 @@ class CheckinHandler(BaseHandler):
                     self.add_checkin_question(params, 'quick')
                 elif sub_cmd == 'remove':
                     self.remove_checkin_question(params)
-                elif sub_cmd == 'replace' or sub_cmd == 'replace_quick':
-                    self.replace_checkin_question(params)
+                elif sub_cmd == 'replace':
+                    self.replace_checkin_question(params, 'normal')
+                #elif sub_cmd == 'replace_quick':
+                #    self.replace_checkin_question(params, 'quick')
                 elif sub_cmd == 'ls':
                     self.list_checkin_questions(params)
                 elif sub_cmd == 'show':
