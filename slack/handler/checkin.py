@@ -114,26 +114,47 @@ class CheckinHandler(BaseHandler):
             )
 
 
-    def replace_checkin_question(self, params):
-        
-
-        question = ' '.join(params)
-        print(question)
-        print(question_type)
-        self._say(
-                f"Question: {question}"
-        )
-
+    #Call using @Flow checkin replace prev What is your favorite food? new What is your favorite meal? question_type normal
     
     def replace_checkin_question(self, params, question_type):
-        
+        prev_question = ' '.join(params[1:params.index('new')])
+        new_question = ' '.join(params[params.index('new')+1:])
+        checkin_questions_db = get_checkin_questions_db_singleton()
+        CheckinQuery = Query()
+        prev_question_result = checkin_questions_db.search(
+            CheckinQuery.question == prev_question and CheckinQuery.question_type == question_type)
+        if prev_question_result:
+            db_results = checkin_questions_db.update(
+                {'question': new_question},
+                CheckinQuery.question == prev_question and CheckinQuery.question_type == question_type)
+            self._say(
+                f"Checkin question has been updated! Old question: {prev_question}. New question: {new_question}. Doc ID: {db_results}")
+        else:
+            self._say(
+                f"Cannot find exact match of the question `{prev_question}` to replace with type {question_type}")
 
-        question = ' '.join(params)
-        print(question)
-        print(question_type)
-        self._say(
-                f"Question: {question}"
+
+
+    #Call by @Flow checkin replace prev What is your favorite food? new What is your favorite meal?
+
+    def replace_checkin_question(self, params):
+        
+        prev_question = ' '.join(params[1:params.index('new')])
+        new_question = ' '.join(params[params.index('new')+1:])
+        checkin_questions_db = get_checkin_questions_db_singleton()
+
+        CheckinQuery = Query()
+        db_results = checkin_questions_db.update(
+            {'question': new_question},
+            CheckinQuery.question == prev_question
         )
+        if db_results == []:
+            self._say(f'Cannot find exact match of the question `{prev_question}` to replace')
+        else:
+            self._say(f"Checkin question has been replaced! Doc IDs: {db_results}")
+
+
+    
         
 
         #self.remove_checkin_question(params)
@@ -236,7 +257,7 @@ class CheckinHandler(BaseHandler):
                 elif sub_cmd == 'reset':
                     if not params or params[0] != 'confirm':
                         self._say('Please run `@Flow reset confirm` to confirm you want to reset data. '
-                                  'The operation is not reversible.')
+                                'The operation is not reversible.')
                         return
                     self._reset_database()
                 elif sub_cmd == 'add':
@@ -245,10 +266,8 @@ class CheckinHandler(BaseHandler):
                     self.add_checkin_question(params, 'quick')
                 elif sub_cmd == 'remove':
                     self.remove_checkin_question(params)
-                elif sub_cmd == 'replace':
-                    self.replace_checkin_question(self, params, 'normal')
-                elif sub_cmd == 'replace_quick':
-                    self.replace_checkin_question(self, params, 'quick')
+                elif sub_cmd == 'replace' or sub_cmd == 'replace_quick':
+                    self.replace_checkin_question(params)
                 elif sub_cmd == 'ls':
                     self.list_checkin_questions(params)
                 elif sub_cmd == 'show':
@@ -272,6 +291,7 @@ class CheckinHandler(BaseHandler):
                     'commands as channel message.')
 
         self._save_thread_info()
+
 
     def _start_checkin_thread(self, say, question_type):
         CheckinQuery = Query()
