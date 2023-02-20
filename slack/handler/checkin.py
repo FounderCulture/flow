@@ -116,8 +116,8 @@ class CheckinHandler(BaseHandler):
 
 
     def replace_checkin_question(self, params):
-        old_question = ' '.join(params[0:params.index('->')]).strip()
-        new_question = ' '.join(params[params.index('->')+1:]).strip()
+        old_question = ' '.join(params[0:params.index('-&gt;')]).strip()
+        new_question = ' '.join(params[params.index('-&gt;')+1:]).strip()
 
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
