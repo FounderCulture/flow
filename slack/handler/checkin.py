@@ -130,7 +130,7 @@ class CheckinHandler(BaseHandler):
             self._say(f'Cannot find exact match of the question `{old_question}` to replace')
 
 
-    def replace_checkin_question(self, params, question_type):
+    def replace_checkin_question_type(self, params, question_type):
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
         
@@ -140,6 +140,7 @@ class CheckinHandler(BaseHandler):
             new_question = ' '.join(params[3:])
             results = checkin_questions_db.search(
                 (CheckinQuery.doc_id == old_question) & (CheckinQuery.question_type == question_type))
+            
         # Otherwise, search for the checkin question using the string
         else:
             old_question = ' '.join(params[1:]).strip()
