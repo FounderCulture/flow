@@ -116,7 +116,7 @@ class CheckinHandler(BaseHandler):
 
 
 
-    def replace_checkin_question(self, params):
+    def replace_checkin_question1(self, params):
         old_question = ' '.join(params[0:params.index('-&gt;')]).strip()
         new_question = ' '.join(params[params.index('-&gt;')+1:]).strip()
 
@@ -129,33 +129,35 @@ class CheckinHandler(BaseHandler):
         else:
             self._say(f'Cannot find exact match of the question `{old_question}` to replace')
 
-
-    def replace_checkin_question_type(self, params, question_type):
+    def replace_checkin_question(self, params):
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
-        
-        # If the input contains a doc_id, use it to look up the checkin question
-        if len(params) > 2 and params[1].isdigit():
-            old_question = int(params[1])
-            new_question = ' '.join(params[3:])
-            results = checkin_questions_db.search(
-                (CheckinQuery.doc_id == old_question) & (CheckinQuery.question_type == question_type))
-            
-        # Otherwise, search for the checkin question using the string
+
+        if len(params) < 4 or params[2] != '->':
+            self._say('Invalid input. Please provide the question to replace and the new question using `@Flow checkin replace <old question> -> <new question>`')
+            return
+
+        old_question = ' '.join(params[1:params.index('->')]).strip()
+        new_question = ' '.join(params[params.index('->')+1:]).strip()
+
+        # Check if the old question is a doc ID
+        if old_question.isdigit():
+            db_results = checkin_questions_db.get(doc_id=int(old_question))
+            if db_results is None:
+                self._say(f'Cannot find the question with doc ID {old_question}.')
+                return
+            question_type = db_results['question_type']
+            old_question = db_results['question']
+
+        # Update the question in the database
+        db_results = checkin_questions_db.update(
+            {'question': new_question},
+            (CheckinQuery.question == old_question))
+
+        if db_results == 0:
+            self._say(f'Cannot find the question `{old_question}` to replace')
         else:
-            old_question = ' '.join(params[1:]).strip()
-            new_question = params[-1]
-            results = checkin_questions_db.search(
-                (CheckinQuery.question == old_question) & (CheckinQuery.question_type == question_type))
-            
-        if len(results) == 0:
-            self._say(f"Cannot find the checkin question to replace.")
-        else:
-            checkin_question = results[0]['question']
-            old_doc_id = results[0].doc_id
-            db_update_result = checkin_questions_db.update({'question': new_question},
-                                                        (CheckinQuery.doc_id == old_doc_id))
-            self._say(f"Checkin question '{checkin_question}' has been replaced with '{new_question}'.")
+            self._say(f"Checkin question `{old_question}` has been replaced with `{new_question}`.")
 
 
 
