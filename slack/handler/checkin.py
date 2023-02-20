@@ -133,9 +133,9 @@ class CheckinHandler(BaseHandler):
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
-        if len(params) < 4 or params[2] != '->':
-            self._say('Invalid input. Please provide the question to replace and the new question using `@Flow checkin replace <old question> -> <new question>`')
-            return
+        #if len(params) < 4 or params[2] != '->':
+        #    self._say('Invalid input. Please provide the question to replace and the new question using `@Flow checkin replace <old question> -> <new question>`')
+        #    return
 
         old_question = ' '.join(params[1:params.index('->')]).strip()
         new_question = ' '.join(params[params.index('->')+1:]).strip()
