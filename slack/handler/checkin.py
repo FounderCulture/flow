@@ -39,6 +39,7 @@ class CheckinHandler(BaseHandler):
         - `@Flow checkin add <question>` to add a normal question
         - `@Flow checkin add_quick <question>` to add a quick question
         - `@Flow checkin remove <question or ID>` to remove a question from database.
+        - `@Flow checkin replace <previous_question> -> <new_question>`
         - `@Flow checkin ls` to list all questions in the database. It will print many rows. Each row has the following
              format.
              `[19] {'question_type': 'normal', 'question': 'how do you pronounce "gif"?'}`
@@ -127,6 +128,33 @@ class CheckinHandler(BaseHandler):
             self._say(f'Checkin question `{old_question}` has been replaced with `{new_question}`! DB update result: {db_results}')
         else:
             self._say(f'Cannot find exact match of the question `{old_question}` to replace')
+
+
+    def replace_checkin_question(self, params, question_type):
+        checkin_questions_db = get_checkin_questions_db_singleton()
+        CheckinQuery = Query()
+        
+        # If the input contains a doc_id, use it to look up the checkin question
+        if len(params) > 2 and params[1].isdigit():
+            old_question = int(params[1])
+            new_question = ' '.join(params[3:])
+            results = checkin_questions_db.search(
+                (CheckinQuery.doc_id == old_question) & (CheckinQuery.question_type == question_type))
+        # Otherwise, search for the checkin question using the string
+        else:
+            old_question = ' '.join(params[1:]).strip()
+            new_question = params[-1]
+            results = checkin_questions_db.search(
+                (CheckinQuery.question == old_question) & (CheckinQuery.question_type == question_type))
+            
+        if len(results) == 0:
+            self._say(f"Cannot find the checkin question to replace.")
+        else:
+            checkin_question = results[0]['question']
+            old_doc_id = results[0].doc_id
+            db_update_result = checkin_questions_db.update({'question': new_question},
+                                                        (CheckinQuery.doc_id == old_doc_id))
+            self._say(f"Checkin question '{checkin_question}' has been replaced with '{new_question}'.")
 
 
 
@@ -247,8 +275,10 @@ class CheckinHandler(BaseHandler):
                     self.remove_checkin_question(params)
                 elif sub_cmd == 'replace':
                     self.replace_checkin_question(params)
-                #elif sub_cmd == 'replace_quick':
-                #    self.replace_checkin_question(params, 'quick')
+                elif sub_cmd == 'replace_normal':
+                    self.replace_checkin_question(params, 'normal')
+                elif sub_cmd == 'replace_quick':
+                    self.replace_checkin_question(params, 'quick')
                 elif sub_cmd == 'ls':
                     self.list_checkin_questions(params)
                 elif sub_cmd == 'show':
