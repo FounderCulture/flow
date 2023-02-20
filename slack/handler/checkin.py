@@ -125,7 +125,7 @@ class CheckinHandler(BaseHandler):
 
         #Remove
         db_results_rm = checkin_questions_db.remove(CheckinQuery.question == old_question)
-        if len(db_results_rm)==0:
+        if not db_results_rm:
             self._say(
                 f"{old_question} has been deleted! Removed doc IDs: {db_results_rm}"
             )
@@ -133,6 +133,7 @@ class CheckinHandler(BaseHandler):
             self._say(
                 f"{old_question} couldn't be found"
             )
+            exit()
 
         db_results_add = checkin_questions_db.upsert(
             {
