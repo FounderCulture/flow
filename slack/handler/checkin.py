@@ -121,12 +121,27 @@ class CheckinHandler(BaseHandler):
 
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
-        db_results = checkin_questions_db.update({'question': new_question}, CheckinQuery.question == old_question)
+        #db_results = checkin_questions_db.update({'question': new_question}, CheckinQuery.question == old_question)
 
-        if db_results:
-            self._say(f'Checkin question `{old_question}` has been replaced with `{new_question}`! DB update result: {db_results}')
+        #Remove
+        db_results_rm = checkin_questions_db.remove(CheckinQuery.question == old_question)
+        if len(db_results_rm)==0:
+            self._say(
+                f"{old_question} has been deleted! Removed doc IDs: {db_results_rm}"
+            )
         else:
-            self._say(f'Cannot find exact match of the question `{old_question}` to replace')
+            self._say(
+                f"{old_question} couldn't be found"
+            )
+
+        db_results_add = checkin_questions_db.upsert(
+            {
+                'question': new_question,
+                'question_type': 'normal',
+            }, CheckinQuery.question == new_question)
+        self._say(
+            f'Checkin question `{new_question}` has been added! Doc ID: {db_results_add}'
+        )
 
 
 
