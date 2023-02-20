@@ -277,9 +277,9 @@ class CheckinHandler(BaseHandler):
                 elif sub_cmd == 'replace':
                     self.replace_checkin_question(params)
                 elif sub_cmd == 'replace_normal':
-                    self.replace_checkin_question(params, 'normal')
+                    self.replace_checkin_question_type(params, 'normal')
                 elif sub_cmd == 'replace_quick':
-                    self.replace_checkin_question(params, 'quick')
+                    self.replace_checkin_question_type(params, 'quick')
                 elif sub_cmd == 'ls':
                     self.list_checkin_questions(params)
                 elif sub_cmd == 'show':
