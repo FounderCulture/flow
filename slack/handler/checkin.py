@@ -125,7 +125,7 @@ class CheckinHandler(BaseHandler):
                 f'New Question: `{new_question}`'
             )
 
-        self.remove_checkin_question(prev_question, question_type)
+        self.remove_checkin_question(prev_question)
         self.add_checkin_question(new_question, question_type)
 
         
