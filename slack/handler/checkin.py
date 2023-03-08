@@ -328,12 +328,8 @@ class CheckinHandler(BaseHandler):
         }])['choices'][0]['message']['content']
 
 
-        print(type(topic_name))
-        print((topic_name))
-        
-        topic_name_str = " ".join(topic_name)
-        print(topic_name_str)
-        
+        topic_name_str= topic_name.replace("[", "").replace("]", "").replace("'", "").replace(",", "")
+
 
         self._event = say(
             f""":thread: *[Checkin Question]*\nHere's a check-in question based on {topic_name_str} to help you get into flow in your next meeting:\n
