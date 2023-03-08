@@ -325,7 +325,7 @@ class CheckinHandler(BaseHandler):
             "content":
             "Come up with a random checkin question for an office meeting that we can use in the beginning of the meeting. The topic is:" +
             topic_name
-        }])
+        }])['choices'][0]['message']['content']
 
         self._event = say(
             f""":thread: *[Checkin Question]*\nHere's a check-in question based on { topic_name } to help you get into flow in your next meeting:\n
