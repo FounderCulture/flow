@@ -133,14 +133,9 @@ class CheckinHandler(BaseHandler):
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
-        #if len(params) < 4 or params[2] != '->':
-        #    self._say('Invalid input. Please provide the question to replace and the new question using `@Flow checkin replace <old question> -> <new question>`')
-        #    return
-
         old_question = ' '.join(params[1:params.index('->')]).strip()
         new_question = ' '.join(params[params.index('->')+1:]).strip()
 
-        # Check if the old question is a doc ID
         if old_question.isdigit():
             db_results = checkin_questions_db.get(doc_id=int(old_question))
             if db_results is None:
@@ -149,7 +144,6 @@ class CheckinHandler(BaseHandler):
             question_type = db_results['question_type']
             old_question = db_results['question']
 
-        # Update the question in the database
         db_results = checkin_questions_db.update(
             {'question': new_question},
             (CheckinQuery.question == old_question))
