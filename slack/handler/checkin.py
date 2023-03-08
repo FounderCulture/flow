@@ -4,6 +4,7 @@ from smartcontext.flow.slack.singleton import get_checkin_questions_db_singleton
 from smartcontext.flow.util.checkin_util import load_checkin_questions
 from smartcontext.flow.util.s3_util import upload_slack_file_to_s3
 from tinydb import Query
+import openai
 
 
 def _normalize_user(input):
@@ -254,6 +255,12 @@ class CheckinHandler(BaseHandler):
                 else:
                     question_type = 'quick'
                 self._start_checkin_thread(self._say, question_type)
+            elif params[0] == 'topic':
+                if len(params) < 2:
+                    self._say('Please specify a topic word after `@Flow checkin topic`.')
+                    return
+                topic_name = f"{params[1:]}"
+                self._generate_random_topic_thread(self._say, topic_name)
             else:
                 sub_cmd = params.pop(0)
                 if sub_cmd == 'help':
@@ -299,6 +306,61 @@ class CheckinHandler(BaseHandler):
                     'commands as channel message.')
 
         self._save_thread_info()
+
+
+
+
+    def _generate_random_topic_thread(self, say, topic_name):
+        
+        openai.api_key = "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"
+
+        picked_question = openai.ChatCompletion.create(
+        model="gpt-3.5-turbo",
+        messages=[{
+            "role": "system",
+            "content": "You are a helpful assistant."
+        }, {
+            "role":
+            "user",
+            "content":
+            "Come up with a random checkin question for an office meeting that we can use in the beginning of the meeting. The topic is:" +
+            topic_name
+        }])
+
+        self._event = say(
+            f""":thread: *[Checkin Question]*\nHere's a check-in question based on { topic_name } to help you get into flow in your next meeting:\n
+    ===================
+    *{picked_question}*
+    ===================
+    _Keep the check-in to less than 10% of the overall meeting length!_""")
+        
+        ##adds new topic question
+        checkin_questions_db = get_checkin_questions_db_singleton()
+        CheckinQuery = Query()
+        db_results = checkin_questions_db.upsert(
+            {
+                'question': picked_question,
+                'question_type': 'normal',
+            }, CheckinQuery.quesion == 'normal')
+
+
+
+        #saves answer
+        self._thread_info.update({
+            'type': 'checkin',
+            'channel': self._event['channel'],
+            'thread_ts': self._event['ts'],
+            'state': 'THREAD',
+            'checkin_question': picked_question,
+        })
+        self._logger.warning(
+            f'Updated the thread_info to be : {self._thread_info}')
+        self._thread_say(
+            "To answer this checkin questions, reply using `@Flow answer [username (without @)] [their answer]` below. :point_down: "
+        )
+
+        
+        
 
 
     def _start_checkin_thread(self, say, question_type):
