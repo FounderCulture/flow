@@ -323,7 +323,7 @@ class CheckinHandler(BaseHandler):
             "role":
             "user",
             "content":
-            "Come up with a random checkin question for an office meeting that we can use in the beginning of the meeting. The topic is:" +
+            "Come up with a unique, thought-provoking, and new random checkin question for an office meeting that we can use in the beginning of the meeting. Only include the question and nothing else. The topic is:" +
             topic_name
         }])['choices'][0]['message']['content']
 
