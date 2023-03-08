@@ -328,6 +328,8 @@ class CheckinHandler(BaseHandler):
         }])['choices'][0]['message']['content']
 
 
+        print(picked_question)
+        print(picked_question[1::-1])
         topic_name_str= topic_name.replace("[", "").replace("]", "").replace("'", "").replace(",", "")
 
 
