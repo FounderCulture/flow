@@ -326,7 +326,13 @@ class CheckinHandler(BaseHandler):
             "Come up with a random checkin question for an office meeting that we can use in the beginning of the meeting. The topic is:" +
             topic_name
         }])['choices'][0]['message']['content']
+
+
+        print(type(topic_name))
+        print((topic_name))
+        
         topic_name_str = " ".join(topic_name)
+        print(topic_name_str)
         
 
         self._event = say(
