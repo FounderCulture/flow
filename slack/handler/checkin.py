@@ -5,6 +5,7 @@ from smartcontext.flow.util.checkin_util import load_checkin_questions
 from smartcontext.flow.util.s3_util import upload_slack_file_to_s3
 from tinydb import Query
 import openai
+import os
 
 
 def _normalize_user(input):
@@ -134,8 +135,8 @@ class CheckinHandler(BaseHandler):
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
-        old_question = ' '.join(params[1:params.index('->')]).strip()
-        new_question = ' '.join(params[params.index('->')+1:]).strip()
+        old_question = ' '.join(params[0:params.index('-&gt;')]).strip()
+        new_question = ' '.join(params[params.index('-&gt;')+1:]).strip()
 
         if old_question.isdigit():
             db_results = checkin_questions_db.get(doc_id=int(old_question))
@@ -279,10 +280,11 @@ class CheckinHandler(BaseHandler):
                     self.remove_checkin_question(params)
                 elif sub_cmd == 'replace':
                     self.replace_checkin_question(params)
-                elif sub_cmd == 'replace_normal':
-                    self.replace_checkin_question_type(params, 'normal')
-                elif sub_cmd == 'replace_quick':
-                    self.replace_checkin_question_type(params, 'quick')
+
+                #elif sub_cmd == 'replace_normal':
+                    #self.replace_checkin_question_type(params, 'normal')
+                #elif sub_cmd == 'replace_quick':
+                    #self.replace_checkin_question_type(params, 'quick')
                 elif sub_cmd == 'ls':
                     self.list_checkin_questions(params)
                 elif sub_cmd == 'show':
@@ -312,7 +314,7 @@ class CheckinHandler(BaseHandler):
 
     def _generate_random_topic_thread(self, say, topic_name):
         
-        openai.api_key = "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"
+        openai.api_key = os.environ["OPEN_AI_KEY"]
 
         picked_question = openai.ChatCompletion.create(
         model="gpt-3.5-turbo",
