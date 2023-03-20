@@ -13,7 +13,7 @@ def _normalize_user(input):
     return ''.join(c for c in input.lower() if c.isalnum())
 
 
-def update_user_checkin_question(user, checkin_question, checkin_answer):
+def update_user_checkin_question(user, checkin_question, checkin_answer, used_names):
     user_profile = get_user_profile_db_singleton()
     UserQuery = Query()
     db_update_result = user_profile.upsert(
@@ -21,9 +21,11 @@ def update_user_checkin_question(user, checkin_question, checkin_answer):
             'user_id': user,
             'checkin_question': checkin_question,
             'checkin_answer': checkin_answer,
+            'used_names': used_names,
         }, (UserQuery.user_id == user) &
            (UserQuery.checkin_question == checkin_question))
     return db_update_result
+
 
 
 def get_user_checkin_info(user):
@@ -350,7 +352,7 @@ class CheckinHandler(BaseHandler):
         
 
 
-    def _start_checkin_thread(self, say, question_type):
+    def _start_checkin_thread(self, say, question_type, used_names):
         CheckinQuery = Query()
         checkin_questions_db = get_checkin_questions_db_singleton()
 
@@ -367,8 +369,23 @@ class CheckinHandler(BaseHandler):
             return
 
         preset_checkin_questions = []
-        picked_question = random.choice(checkin_questions +
-                                        preset_checkin_questions)
+        picked_question = None
+        while not picked_question:
+            potential_question = random.choice(checkin_questions +
+                                                preset_checkin_questions)
+            # check if any user in used_names has answered this question before
+            already_answered = False
+            for user in used_names:
+                user_checkin_info = get_user_checkin_info(user)
+                for record in user_checkin_info:
+                    if record['checkin_question'] == potential_question:
+                        already_answered = True
+                        break
+                if already_answered:
+                    break
+            if not already_answered:
+                picked_question = potential_question
+
         self._event = say(
             f""":thread: *[Checkin Question]*\nHere's a {question_type} check-in question to help you get into flow in your next meeting:\n
     ===================
