@@ -136,8 +136,13 @@ class CheckinHandler(BaseHandler):
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
-        old_question = ' '.join(params[0:params.index('-&gt;')]).strip()
+        old_question = ' '.join(params[0:params.index('-&gt;')-1]).strip()
         new_question = ' '.join(params[params.index('-&gt;')+1:]).strip()
+
+        print("Old")
+        print(old_question)
+        print("New")
+        print(new_question)
 
         if old_question.isdigit():
             db_results = checkin_questions_db.get(doc_id=int(old_question))
