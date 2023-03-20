@@ -132,6 +132,7 @@ class CheckinHandler(BaseHandler):
             self._say(f'Cannot find exact match of the question `{old_question}` to replace')
 
     def replace_checkin_question(self, params, question_type):
+        print(params)
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
