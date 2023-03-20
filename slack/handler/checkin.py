@@ -119,7 +119,7 @@ class CheckinHandler(BaseHandler):
 
 
     def replace_checkin_question(self, params, question_type):
-        self._say(params)
+        self._say(list(params))
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
