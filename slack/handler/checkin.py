@@ -131,7 +131,7 @@ class CheckinHandler(BaseHandler):
         else:
             self._say(f'Cannot find exact match of the question `{old_question}` to replace')
 
-    def replace_checkin_question(self, params):
+    def replace_checkin_question(self, params, question_type):
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
@@ -147,13 +147,14 @@ class CheckinHandler(BaseHandler):
             old_question = db_results['question']
 
         db_results = checkin_questions_db.update(
-            {'question': new_question},
-            (CheckinQuery.question == old_question))
-
+            {'question': new_question, 'question_type': question_type},
+            (CheckinQuery.question == old_question) & (CheckinQuery.question_type == question_type))
+        
         if db_results == 0:
-            self._say(f'Cannot find the question `{old_question}` to replace')
+            self._say(f'Cannot find the {question_type} question `{old_question}` to replace')
         else:
-            self._say(f"Checkin question `{old_question}` has been replaced with `{new_question}`.")
+            self._say(f"{question_type.capitalize()} check-in question `{old_question}` has been replaced with `{new_question}`.")
+
 
 
 
@@ -280,11 +281,10 @@ class CheckinHandler(BaseHandler):
                     self.remove_checkin_question(params)
                 elif sub_cmd == 'replace':
                     self.replace_checkin_question(params)
-
-                #elif sub_cmd == 'replace_normal':
-                    #self.replace_checkin_question_type(params, 'normal')
-                #elif sub_cmd == 'replace_quick':
-                    #self.replace_checkin_question_type(params, 'quick')
+                elif sub_cmd == 'replace':
+                    self.replace_checkin_question(params, 'normal')
+                elif sub_cmd == 'replace_quick':
+                    self.replace_checkin_question(params, 'quick')
                 elif sub_cmd == 'ls':
                     self.list_checkin_questions(params)
                 elif sub_cmd == 'show':
