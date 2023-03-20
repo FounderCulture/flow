@@ -366,30 +366,9 @@ class CheckinHandler(BaseHandler):
             self._start_checkin_thread(say, question_type)
             return
 
-        mentioned_users = [user.strip() for user in self._params if user.startswith('@')]
-        picked_question = None
-
-        while checkin_questions:
-            candidate_question = random.choice(checkin_questions)
-            user_has_answered = False
-
-            for user in mentioned_users:
-                normalized_user = _normalize_user(user)
-                user_checkin_info = get_user_checkin_info(normalized_user)
-                if any(info['checkin_question'] == candidate_question for info in user_checkin_info):
-                    user_has_answered = True
-                    break
-
-            if not user_has_answered:
-                picked_question = candidate_question
-                break
-            else:
-                checkin_questions.remove(candidate_question)
-
-        if not picked_question:
-            self._say("All available questions have been answered by the mentioned users. Please add more questions.")
-            return
-
+        preset_checkin_questions = []
+        picked_question = random.choice(checkin_questions +
+                                        preset_checkin_questions)
         self._event = say(
             f""":thread: *[Checkin Question]*\nHere's a {question_type} check-in question to help you get into flow in your next meeting:\n
     ===================

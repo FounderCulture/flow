@@ -388,3 +388,37 @@ class CheckinHandler(BaseHandler):
         self._thread_say(
             "To answer this checkin questions, reply using `@Flow answer [username (without @)] [their answer]` below. :point_down: "
         )
+
+
+
+
+With users:
+def _start_checkin_thread(self, say, question_type):
+    CheckinQuery = Query()
+    checkin_questions_db = get_checkin_questions_db_singleton()
+
+    mentioned_users = self._event.get("text", "").split()
+    mentioned_users = [user for user in mentioned_users if user.startswith("<@") and user.endswith(">")]
+    answered_questions = set()
+    for user in mentioned_users:
+        user = _normalize_user(user)
+        user_checkin_info = get_user_checkin_info(user)
+        for record in user_checkin_info:
+            answered_questions.add(record["checkin_question"])
+
+    checkin_questions_result = checkin_questions_db.search(
+        (CheckinQuery.question_type == question_type) & (~CheckinQuery.question.in_(answered_questions))
+    )
+    checkin_questions = []
+    if checkin_questions_result:
+        checkin_questions = [
+            q['question'] for q in checkin_questions_result
+        ]
+    if len(checkin_questions) == 0:
+        self._reset_database()
+        self._start_checkin_thread(say, question_type)
+        return
+
+    preset_checkin_questions = []
+    picked_question = random.choice(checkin_questions +
+                                    preset_checkin_questions)
