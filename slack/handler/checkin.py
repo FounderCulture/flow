@@ -13,7 +13,7 @@ def _normalize_user(input):
     return ''.join(c for c in input.lower() if c.isalnum())
 
 
-def update_user_checkin_question(user, checkin_question, checkin_answer, used_names):
+def update_user_checkin_question(user, checkin_question, checkin_answer):
     user_profile = get_user_profile_db_singleton()
     UserQuery = Query()
     db_update_result = user_profile.upsert(
@@ -21,11 +21,9 @@ def update_user_checkin_question(user, checkin_question, checkin_answer, used_na
             'user_id': user,
             'checkin_question': checkin_question,
             'checkin_answer': checkin_answer,
-            'used_names': used_names,
         }, (UserQuery.user_id == user) &
            (UserQuery.checkin_question == checkin_question))
     return db_update_result
-
 
 
 def get_user_checkin_info(user):
@@ -352,7 +350,7 @@ class CheckinHandler(BaseHandler):
         
 
 
-    def _start_checkin_thread(self, say, question_type, used_names):
+    def _start_checkin_thread(self, say, question_type):
         CheckinQuery = Query()
         checkin_questions_db = get_checkin_questions_db_singleton()
 
@@ -368,23 +366,29 @@ class CheckinHandler(BaseHandler):
             self._start_checkin_thread(say, question_type)
             return
 
-        preset_checkin_questions = []
+        mentioned_users = [user.strip() for user in self._params if user.startswith('@')]
         picked_question = None
-        while not picked_question:
-            potential_question = random.choice(checkin_questions +
-                                                preset_checkin_questions)
-            # check if any user in used_names has answered this question before
-            already_answered = False
-            for user in used_names:
-                user_checkin_info = get_user_checkin_info(user)
-                for record in user_checkin_info:
-                    if record['checkin_question'] == potential_question:
-                        already_answered = True
-                        break
-                if already_answered:
+
+        while checkin_questions:
+            candidate_question = random.choice(checkin_questions)
+            user_has_answered = False
+
+            for user in mentioned_users:
+                normalized_user = _normalize_user(user)
+                user_checkin_info = get_user_checkin_info(normalized_user)
+                if any(info['checkin_question'] == candidate_question for info in user_checkin_info):
+                    user_has_answered = True
                     break
-            if not already_answered:
-                picked_question = potential_question
+
+            if not user_has_answered:
+                picked_question = candidate_question
+                break
+            else:
+                checkin_questions.remove(candidate_question)
+
+        if not picked_question:
+            self._say("All available questions have been answered by the mentioned users. Please add more questions.")
+            return
 
         self._event = say(
             f""":thread: *[Checkin Question]*\nHere's a {question_type} check-in question to help you get into flow in your next meeting:\n
