@@ -119,12 +119,18 @@ class CheckinHandler(BaseHandler):
 
 
     def replace_checkin_question(self, params, question_type):
-        self._say(list(params))
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
-        old_question = ' '.join(params[0:params.index('-&gt;')]).strip()
-        new_question = ' '.join(params[params.index('-&gt;')+1:]).strip()
+        if '-&gt;' in params:
+            old_question = ' '.join(params[0:params.index('-&gt;')]).strip()
+            new_question = ' '.join(params[params.index('-&gt;')+1:]).strip()
+        elif '->' in params:
+            old_question = ' '.join(params[0:params.index('->')]).strip()
+            new_question = ' '.join(params[params.index('->')+1:]).strip()
+        else:
+            self._say("Invalid input. Please specify the old and new questions using `->` or `-&gt;`.")
+            return
 
         print("Old")
         print(old_question)
