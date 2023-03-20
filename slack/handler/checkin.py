@@ -129,7 +129,7 @@ class CheckinHandler(BaseHandler):
             old_question = ' '.join(params[0:params.index('->')]).strip()
             new_question = ' '.join(params[params.index('->')+1:]).strip()
         else:
-            self._say("Invalid input. Please specify the old and new questions using `->` or `-&gt;`.")
+            self._say("Invalid input. Please specify the old and new questions using `->` or -&gt;.")
             return
 
         print("Old")
@@ -154,27 +154,6 @@ class CheckinHandler(BaseHandler):
         else:
             self._say(f"{question_type.capitalize()} check-in question `{old_question}` has been replaced with `{new_question}`.")
 
-
-
-
-
-
-
-    
-        
-
-        #self.remove_checkin_question(params)
-        #self.add_checkin_question(params, question_type)
-        
-
-        #@Flow checkin replace from question1 to question2
-        #With ID: @Flow checkin replace from ID to question2
-        #@Flow checkin replace from What did you eat today? to What did you have for lunch?
-        #@Flow checkin replace_quick from What did you eat today? to What did you have for lunch?
-
-
-        #1 check whether question1 exists
-        #2 
 
 
     def list_checkin_questions(self, params):
@@ -318,7 +297,7 @@ class CheckinHandler(BaseHandler):
         openai.api_key = os.environ["OPEN_AI_KEY"]
 
         picked_question = openai.ChatCompletion.create(
-        model="gpt-3.5-turbo",
+        model="gpt-4",
         messages=[{
             "role": "system",
             "content": "You are a helpful assistant."
