@@ -118,26 +118,13 @@ class CheckinHandler(BaseHandler):
 
 
 
-    def replace_checkin_question1(self, params):
-        old_question = ' '.join(params[0:params.index('-&gt;')]).strip()
-        new_question = ' '.join(params[params.index('-&gt;')+1:]).strip()
-
-        checkin_questions_db = get_checkin_questions_db_singleton()
-        CheckinQuery = Query()
-        db_results = checkin_questions_db.update({'question': new_question}, CheckinQuery.question == old_question)
-
-        if db_results:
-            self._say(f'Checkin question `{old_question}` has been replaced with `{new_question}`! DB update result: {db_results}')
-        else:
-            self._say(f'Cannot find exact match of the question `{old_question}` to replace')
-
     def replace_checkin_question(self, params, question_type):
         print(params)
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
-        old_question = ' '.join(params[0:params.index('-&gt;')-1]).strip()
-        new_question = ' '.join(params[params.index('-&gt;')+1:]).strip()
+        old_question = ' '.join(params[0:params.index('> -')]).strip()
+        new_question = ' '.join(params[params.index('> -')+1:]).strip()
 
         print("Old")
         print(old_question)
