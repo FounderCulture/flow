@@ -230,7 +230,7 @@ class CheckinHandler(BaseHandler):
     
     def handle(self):
         print("Enter Handle")
-        print(params)
+        print(self._params)
         params = self._params
         if self.state == 'CHANNEL':
             if not self._params or params[0] == 'quick':
