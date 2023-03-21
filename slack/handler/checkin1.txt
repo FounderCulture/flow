@@ -391,6 +391,68 @@ class CheckinHandler(BaseHandler):
 
 
 
+What I tried:
+def _start_checkin_thread(self, say, question_type):
+        CheckinQuery = Query()
+        checkin_questions_db = get_checkin_questions_db_singleton()
+
+        checkin_questions_result = checkin_questions_db.search(
+            CheckinQuery.question_type == question_type)
+        checkin_questions = []
+        if checkin_questions_result:
+            checkin_questions = [
+                q['question'] for q in checkin_questions_result
+            ]
+        if len(checkin_questions) == 0:
+            self._reset_database()
+            self._start_checkin_thread(say, question_type)
+            return
+
+        mentioned_users = [user.strip() for user in self._params if user.startswith('@')]
+        picked_question = None
+
+        while checkin_questions:
+            candidate_question = random.choice(checkin_questions)
+            user_has_answered = False
+
+            for user in mentioned_users:
+                normalized_user = _normalize_user(user)
+                user_checkin_info = get_user_checkin_info(normalized_user)
+                if any(info['checkin_question'] == candidate_question for info in user_checkin_info):
+                    user_has_answered = True
+                    break
+
+            if not user_has_answered:
+                picked_question = candidate_question
+                break
+            else:
+                checkin_questions.remove(candidate_question)
+
+        if not picked_question:
+            self._say("All available questions have been answered by the mentioned users. Please add more questions.")
+            return
+
+        self._event = say(
+            f""":thread: *[Checkin Question]*\nHere's a {question_type} check-in question to help you get into flow in your next meeting:\n
+    ===================
+    *{picked_question}*
+    ===================
+    _Keep the check-in to less than 10% of the overall meeting length!_""")
+
+        self._thread_info.update({
+            'type': 'checkin',
+            'channel': self._event['channel'],
+            'thread_ts': self._event['ts'],
+            'state': 'THREAD',
+            'checkin_question': picked_question,
+        })
+        self._logger.warning(
+            f'Updated the thread_info to be : {self._thread_info}')
+        self._thread_say(
+            "To answer this checkin questions, reply using `@Flow answer [username (without @)] [their answer]` below. :point_down: "
+        )
+
+
 
 With users:
 def _start_checkin_thread(self, say, question_type):

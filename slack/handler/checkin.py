@@ -226,7 +226,11 @@ class CheckinHandler(BaseHandler):
         message += '\n'.join([f'- {u}' for u in users])
         self._say(message)
 
+
+    
     def handle(self):
+        print("Enter Handle")
+        print(params)
         params = self._params
         if self.state == 'CHANNEL':
             if not self._params or params[0] == 'quick':
