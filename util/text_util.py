@@ -13,5 +13,5 @@ def get_message_tokens(say, event, logger):
     # message_text = message_text.lower().strip()
     message_text = message_text.strip()
     print('message_text: ', message_text)
-    message_tokens = shlex.split(message_text)
+    message_tokens = message_text.split()
     return message_tokens
