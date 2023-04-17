@@ -85,7 +85,7 @@ class CheckinHandler(BaseHandler):
 
     def add_checkin_question(self, params, question_type):
         question = ' '.join(params)
-        #.lower()
+        # .lower()
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
         db_results = checkin_questions_db.upsert(
@@ -116,20 +116,19 @@ class CheckinHandler(BaseHandler):
                 f"Checkin question has been deleted! Removed doc IDs: {db_results}"
             )
 
-
-
     def replace_checkin_question(self, params, question_type):
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
 
-        if '-&gt;' in params:
-            old_question = ' '.join(params[0:params.index('-&gt;')]).strip()
-            new_question = ' '.join(params[params.index('-&gt;')+1:]).strip()
-        elif '->' in params:
-            old_question = ' '.join(params[0:params.index('->')]).strip()
-            new_question = ' '.join(params[params.index('->')+1:]).strip()
+        if 'to_be' in params:
+            old_question = ' '.join(params[0:params.index('to_be')]).strip()
+            new_question = ' '.join(params[params.index('to_be')+1:]).strip()
+        # elif '->' in params:
+            # old_question = ' '.join(params[0:params.index('->')]).strip()
+            # new_question = ' '.join(params[params.index('->')+1:]).strip()
         else:
-            self._say("Invalid input. Please specify the old and new questions using `->` or -&gt;.")
+            self._say(
+                "Invalid input. Please specify the old and new questions using `to_be`.")
             return
 
         print("Old")
@@ -140,7 +139,8 @@ class CheckinHandler(BaseHandler):
         if old_question.isdigit():
             db_results = checkin_questions_db.get(doc_id=int(old_question))
             if db_results is None:
-                self._say(f'Cannot find the question with doc ID {old_question}.')
+                self._say(
+                    f'Cannot find the question with doc ID {old_question}.')
                 return
             question_type = db_results['question_type']
             old_question = db_results['question']
@@ -148,13 +148,13 @@ class CheckinHandler(BaseHandler):
         db_results = checkin_questions_db.update(
             {'question': new_question, 'question_type': question_type},
             (CheckinQuery.question == old_question) & (CheckinQuery.question_type == question_type))
-        
+
         if db_results == 0:
-            self._say(f'Cannot find the {question_type} question `{old_question}` to replace')
+            self._say(
+                f'Cannot find the {question_type} question `{old_question}` to replace')
         else:
-            self._say(f"{question_type.capitalize()} check-in question `{old_question}` has been replaced with `{new_question}`.")
-
-
+            self._say(
+                f"{question_type.capitalize()} check-in question `{old_question}` has been replaced with `{new_question}`.")
 
     def list_checkin_questions(self, params):
         checkin_questions_db = get_checkin_questions_db_singleton()
@@ -181,7 +181,8 @@ class CheckinHandler(BaseHandler):
         user_profile = get_user_profile_db_singleton()
         UserQuery = Query()
         db_remove_result = user_profile.remove((UserQuery.user_id == user))
-        self._say(f'The user {user} has been removed! DB update result {db_remove_result}.')
+        self._say(
+            f'The user {user} has been removed! DB update result {db_remove_result}.')
         return db_remove_result
 
     def show_user_checkin_info(self, params):
@@ -226,8 +227,6 @@ class CheckinHandler(BaseHandler):
         message += '\n'.join([f'- {u}' for u in users])
         self._say(message)
 
-
-    
     def handle(self):
         print("Enter Handle")
         print(self._params)
@@ -241,7 +240,8 @@ class CheckinHandler(BaseHandler):
                 self._start_checkin_thread(self._say, question_type)
             elif params[0] == 'topic':
                 if len(params) < 2:
-                    self._say('Please specify a topic word after `@Flow checkin topic`.')
+                    self._say(
+                        'Please specify a topic word after `@Flow checkin topic`.')
                     return
                 topic_name = f"{params[1:]}"
                 self._generate_random_topic_thread(self._say, topic_name)
@@ -252,7 +252,7 @@ class CheckinHandler(BaseHandler):
                 elif sub_cmd == 'reset':
                     if not params or params[0] != 'confirm':
                         self._say('Please run `@Flow reset confirm` to confirm you want to reset data. '
-                                'The operation is not reversible.')
+                                  'The operation is not reversible.')
                         return
                     self._reset_database()
                 elif sub_cmd == 'add':
@@ -293,29 +293,25 @@ class CheckinHandler(BaseHandler):
 
         self._save_thread_info()
 
-
-
-
     def _generate_random_topic_thread(self, say, topic_name):
-        
+
         openai.api_key = os.environ["OPEN_AI_KEY"]
 
         picked_question = openai.ChatCompletion.create(
-        model="gpt-4",
-        messages=[{
-            "role": "system",
-            "content": "You are a helpful assistant."
-        }, {
-            "role":
-            "user",
-            "content":
-            "Come up with a unique, thought-provoking, and new random checkin question for an office meeting that we can use in the beginning of the meeting. Only include the question and nothing else. The topic is:" +
-            topic_name
-        }])['choices'][0]['message']['content']
+            model="gpt-4",
+            messages=[{
+                "role": "system",
+                "content": "You are a helpful assistant."
+            }, {
+                "role":
+                "user",
+                "content":
+                "Come up with a unique, thought-provoking, and new random checkin question for an office meeting that we can use in the beginning of the meeting. Only include the question and nothing else. The topic is:" +
+                topic_name
+            }])['choices'][0]['message']['content']
 
-
-        
-        topic_name_str= topic_name.replace("[", "").replace("]", "").replace("'", "").replace(",", "")
+        topic_name_str = topic_name.replace(
+            "[", "").replace("]", "").replace("'", "").replace(",", "")
         picked_question = picked_question.replace('"', '')
 
         self._event = say(
@@ -324,8 +320,8 @@ class CheckinHandler(BaseHandler):
     *{picked_question}*
     ===================
     _Keep the check-in to less than 10% of the overall meeting length!_""")
-        
-        ##adds new topic question
+
+        # adds new topic question
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
         db_results = checkin_questions_db.upsert(
@@ -334,9 +330,7 @@ class CheckinHandler(BaseHandler):
                 'question_type': 'normal',
             }, CheckinQuery.quesion == 'normal')
 
-
-
-        #saves answer
+        # saves answer
         self._thread_info.update({
             'type': 'checkin',
             'channel': self._event['channel'],
@@ -349,10 +343,6 @@ class CheckinHandler(BaseHandler):
         self._thread_say(
             "To answer this checkin questions, reply using `@Flow answer [username (without @)] [their answer]` below. :point_down: "
         )
-
-        
-        
-
 
     def _start_checkin_thread(self, say, question_type):
         CheckinQuery = Query()
