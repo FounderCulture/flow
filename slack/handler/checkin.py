@@ -158,6 +158,7 @@ class CheckinHandler(BaseHandler):
 
     def list_checkin_questions(self, params):
         checkin_questions_db = get_checkin_questions_db_singleton()
+
         db_result = checkin_questions_db.all()
         if len(params) > 0:
             param = params.pop(0)
@@ -175,6 +176,7 @@ class CheckinHandler(BaseHandler):
 
         result = '\n'.join([f'[{q.doc_id}] {str(q)}' for q in db_result])
         self._say(f'Checkin questions\n {result}')
+        print(f'Checkin questions\n {result}')
 
     def remove_user(self, params):
         user = _normalize_user(params.pop(0))

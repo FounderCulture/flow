@@ -20,3 +20,355 @@ Are you an early bird or a night owl?
 Do you prefer to WFH or go into an office?
 What did you eat this morning?
 How'd you sleep last night?
+What is your favorite season?
+What was the last movie you watched?
+What genre of music do you enjoy the most?
+What's your favorite hobby?
+What's your favorite type of cuisine?
+If you could travel anywhere in the world, where would you go?
+What's your favorite TV show or streaming series?
+What's your favorite book of all time?
+What's the most interesting thing you've learned recently?
+What's your favorite quote?
+What's the best gift you've ever received?
+Do you have any pets?
+What's your favorite way to relax?
+If you could have any superpower, what would it be?
+What's your favorite board game or card game?
+What's your favorite childhood memory?
+What's your favorite type of weather?
+What's your favorite dessert?
+What's your favorite local restaurant?
+What's your favorite pastime?
+What's your favorite plant or flower?
+What's your favorite time of day?
+What's your favorite holiday?
+What's your favorite type of exercise?
+What's the most adventurous thing you've ever done?
+What's your favorite kind of sandwich?
+If you could have dinner with anyone, who would it be?
+What's your favorite way to spend a weekend?
+What's your favorite type of pizza?
+What's your favorite podcast or radio show?
+What's your favorite movie genre?
+What's your favorite breakfast food?
+What's your favorite social media platform?
+What's your favorite memory with someone in the room?
+What's your favorite thing about your job?
+What's your favorite piece of technology?
+What's your favorite type of cheese?
+What's your favorite way to stay active?
+What's your favorite kind of fruit?
+What's your favorite type of exercise class?
+Do you prefer sunrises or sunsets?
+What's your favorite thing about your hometown?
+Do you prefer physical books or e-books?
+What's your favorite way to travel?
+What's your favorite art form?
+What's your favorite thing to cook or bake?
+What's your favorite indoor activity?
+What's your favorite outdoor activity?
+What's your favorite type of chocolate?
+What's your favorite thing about yourself?
+Do you have a favorite charity or cause?
+What's your favorite kind of tea?
+What's your favorite type of salad?
+What's your favorite kind of soup?
+What's your favorite childhood toy?
+What's your favorite type of dance?
+What's your favorite kind of exercise equipment?
+What's your favorite kind of pet?
+What's your favorite word or phrase?
+What's your favorite type of writing utensil?
+What's your favorite color to wear?
+Do you prefer fiction or non-fiction?
+What's your favorite type of hat?
+What's your favorite thing to learn about?
+What's your favorite way to stay organized?
+What's your favorite type of vegetable?
+What's your favorite kind of bagel?
+What's your favorite type of sushi roll?
+What's your favorite kind of pasta?
+What's your favorite type of bread?
+What's your favorite way to be kind to yourself?
+What's your favorite way to be kind to others?
+What's your favorite type of workout?
+What's your favorite type of building or architecture?
+What's your favorite time period in history?
+What's your favorite city you've visited?
+What's your favorite type of museum?
+What's your favorite comfort food?
+What's your favorite thing about nature?
+What's your favorite type of animal?
+What's your favorite way to celebrate an accomplishment?
+What's your favorite personal growth activity?
+What's your favorite type of transportation?
+What's your favorite flavor of ice cream?
+What's your favorite way to stay informed about current events?
+What's your favorite type of live performance?
+What's your favorite way to save money?
+What's your favorite thing to do with friends?
+What's your favorite type of tree?
+What's your favorite thing about the place you live?
+What's your favorite type of smoothie?
+What's your favorite kind of shellfish?
+What's your favorite type of berry?
+What's your favorite way to volunteer or give back?
+What's your favorite type of wine?
+What's your favorite kind of nut?
+What's your favorite thing to do on a rainy day?
+What's your favorite thing to do on a sunny day?
+What's your favorite way to unwind after a long day?
+What's your favorite office snack?
+What's your favorite work-related accomplishment?
+What's your favorite workplace tool or software?
+What's your favorite type of office chair?
+What's your favorite office decoration?
+What's your favorite team-building activity?
+What's your favorite type of office plant?
+What's your favorite work-related book?
+What's your favorite office layout style?
+What's your favorite type of team meeting?
+What's your favorite office supply?
+What's your favorite type of motivational quote?
+What's your favorite work-related podcast?
+What's your favorite type of office lighting?
+What's your favorite way to stay focused during work hours?
+What's your favorite work-related conference or event?
+What's your favorite type of work attire?
+What's your favorite way to personalize your workspace?
+What's your favorite type of team communication tool?
+What's your favorite workplace tradition or ritual?
+What's your favorite way to take a break at work?
+What's your favorite type of professional development resource?
+What's your favorite way to network professionally?
+What's your favorite type of office beverage?
+What's your favorite way to celebrate a work anniversary?
+What's your favorite office-related joke or pun?
+What's your favorite way to stay organized at work?
+What's your favorite office temperature setting?
+What's your favorite way to stay healthy at work?
+What's your favorite type of office footwear?
+What's your favorite work-related memory?
+What's your favorite way to collaborate with coworkers?
+What's your favorite type of office event or party?
+What's your favorite way to stay productive during the workday?
+What's your favorite type of office training session?
+What's your favorite workplace wellness activity?
+What's your favorite type of office seating arrangement?
+What's your favorite way to stay connected with remote colleagues?
+What's your favorite office-related life hack?
+What's your favorite thing about your current workspace?
+What's your favorite type of work break activity?
+What's your favorite way to show appreciation for a coworker?
+What's your favorite type of office gadget?
+What's your favorite way to handle stress at work?
+What's your favorite type of office chair feature?
+What's your favorite work-related smartphone app?
+What's your favorite thing about your company culture?
+What's your favorite way to stay energized during the workday?
+What's your favorite work-related challenge you've overcome?
+What's your favorite workplace safety tip?
+What's your favorite type of office wallpaper or paint color?
+What's your favorite way to build rapport with new coworkers?
+What's your favorite type of office stationery?
+What's your favorite office-related accomplishment?
+What's your favorite thing about your job title?
+What's your favorite work-related travel destination?
+What's your favorite way to learn about your industry?
+What's your favorite type of office furniture?
+What's your favorite thing about your boss or manager?
+What's your favorite way to receive feedback at work?
+What's your favorite type of office storage solution?
+What's your favorite type of office technology upgrade?
+What's your favorite office-related topic for small talk?
+What's your favorite type of work-related gift?
+What's your favorite way to celebrate a project completion?
+Paperback or hardcover books?
+City or countryside?
+Sweet or unsweetened tea?
+Running or swimming for exercise?
+Windows or Mac operating system?
+Morning or evening workouts?
+Classical or modern art?
+Comedy or drama movies?
+Dining in or eating out?
+Desktop or laptop computer?
+Fiction or non-fiction books?
+Listening to music or podcasts while working?
+Quiet workspace or background noise?
+Public transportation or personal vehicle?
+Saving or spending?
+Online shopping or in-store shopping?
+Handwritten notes or digital notes?
+Multitasking or focusing on one task at a time?
+Planning ahead or being spontaneous?
+Cooking at home or ordering takeout?
+Summer or winter vacation?
+Short commute with a smaller home or longer commute with a bigger home?
+Phone call or text message?
+Tropical or arctic vacation?
+Small team or large team at work?
+Frequent breaks or powering through work?
+Using a planner or a digital calendar?
+Remote work or in-person work?
+Group projects or individual tasks?
+Organized desk or creative chaos?
+Formal or casual work attire?
+Solo lunch break or lunch with coworkers?
+Early to bed, early to rise or staying up late and sleeping in?
+Work in silence or with background music?
+Keyboard shortcuts or mouse clicks?
+Pen or pencil for writing?
+Open office layout or cubicles?
+Large conference or intimate workshop?
+Structured work schedule or flexible work hours?
+Receiving praise privately or in public?
+Indoor or outdoor activities?
+Hiking or biking?
+Email or instant messaging for work communication?
+Brainstorming on paper or on a whiteboard?
+Meeting in person or via video call?
+Rainy day or sunny day?
+Long vacation or multiple short getaways?
+Movie night at home or going to the theater?
+E-books or audiobooks?
+Paper or digital newspaper?
+Photography or painting?
+Team sports or individual sports?
+Travel by car or by plane?
+Spicy or mild food?
+Self-help books or biographies?
+Live music or recorded music?
+Work presentations or written reports?
+Scheduled breaks or taking breaks as needed?
+Mentoring others or being mentored?
+DIY or hiring a professional?
+Coffee shop or coworking space?
+Talking about work or personal life with colleagues?
+Office with a view or office with more privacy?
+In-house training or attending conferences?
+Small talk or deep conversations?
+Starting work early or staying late?
+Minimalist or maximalist workspace?
+Following a routine or switching it up?
+Use of emojis or plain text in work communication?
+Documenting tasks or relying on memory?
+Focusing on long-term or short-term goals?
+Office outings or team-building activities?
+Using multiple screens or a single screen for work?
+Scented candles or air fresheners in the office?
+Short breaks or long lunch breaks?
+Front of the office or back of the office seating?
+Walking meetings or sitting meetings?
+Natural light or artificial light?
+Stand-up desk or traditional desk?
+Office games or office contests?
+Morning meetings or afternoon meetings?
+Flexible deadlines or strict deadlines?
+Bold or neutral office colors?
+Warm or cool office temperatures?
+Making decisions quickly or taking time to deliberate?
+Clear instructions or room for interpretation?
+Silent brainstorming or group discussions?
+Daytime events or evening events?
+Subscription box or single purchase?
+Video tutorial or written instructions?
+Podcasts or radio shows?
+Google Drive or Dropbox?
+Slack or Microsoft Teams?
+Receiving feedback via email or in person?
+Brainstorming individually or in a group?
+Work-related social media or personal social media?
+Receiving a promotion or a raise?
+Documentaries or fictional films?
+Motivational speeches or inspirational quotes?
+Exercise before or after work?
+Fresh fruit or dried fruit snacks?
+Personalized desk accessories or standard office supplies?
+Desk calendar or wall calendar?
+Time management apps or manual time tracking?
+Casual Fridays or formal Fridays?
+Office cleaning day or hiring a professional cleaner?
+Volunteering as a team or donating to a cause?
+Office book club or office movie club?
+Learning a new skill or improving an existing one?
+Taking risks or playing it safe?
+Fruit-infused water or flavored water?
+Professional development courses or self-learning?
+Weekly check-ins or monthly check-ins with your manager?
+Achieving personal goals or team goals?
+Working on the most important task first or completing smaller tasks first?
+Receiving constructive criticism or positive reinforcement?
+Creative projects or analytical projects?
+Assigned seating or hot desking?
+Standing meetings or seated meetings?
+Celebrating birthdays or work anniversaries?
+Using a noise-canceling headset or listening to music with earphones?
+Following a detailed agenda or a loose outline for meetings?
+Office sports league or office fitness challenges?
+One-on-one meetings or group meetings?
+Using a to-do list app or writing tasks on paper?
+Office pets or pet-free office?
+Regular feedback or annual performance reviews?
+Designated quiet areas or open conversation areas in the office?
+Water cooler chats or designated break times?
+Walking or cycling to work?
+Office plants or office artwork?
+Focusing on strengths or improving weaknesses?
+Task delegation or tackling everything yourself?
+Weekly team lunches or monthly team dinners?
+Celebrating small victories or major milestones?
+Listening to podcasts or watching video content during breaks?
+Asking for help or figuring it out on your own?
+Attending workshops or webinars for professional development?
+Using a physical timer or a digital timer for productivity techniques?
+Ergonomic office equipment or traditional office equipment?
+Business cards or digital contact exchange?
+Participating in office clubs or focusing on individual hobbies outside of work?
+Private office space or shared office space?
+Scheduled daily tasks or going with the flow?
+Staying within your comfort zone or stepping outside of it?
+Office bulletin board or digital announcement board?
+Networking events or industry conferences?
+Personalized email signature or standard email signature?
+Pick someone in the room who inspires you and tell them why.
+Pick someone in the room who has helped you recently and thank them.
+Pick someone in the room and share a memory you have with them.
+Pick someone in the room and tell them something you admire about them.
+Pick someone in the room and give them a work-related challenge to overcome.
+Pick someone in the room and ask them for advice on a current project.
+Pick someone in the room and share a skill you would like to learn from them.
+Pick someone in the room and tell them how they contribute positively to the team.
+Pick someone in the room and ask them about their favorite work accomplishment.
+Pick someone in the room and tell them something you have learned from them.
+Pick someone in the room and ask them about their favorite part of their job.
+Pick someone in the room and tell them about a time they went above and beyond.
+Pick someone in the room and ask them for their opinion on a topic you're discussing.
+Pick someone in the room and share a goal you think they can help you achieve.
+Pick someone in the room and ask them to share their favorite productivity tip.
+Pick someone in the room and tell them how they make the workplace better.
+Pick someone in the room and ask them to share their favorite team-building activity.
+Pick someone in the room and tell them about a time they made you laugh or smile.
+Pick someone in the room and ask them to share a recent success they're proud of.
+Pick someone in the room and tell them how their work has made a positive impact.
+How was your commute to work today?
+What did you have for breakfast this morning?
+Did you watch any TV shows or movies recently?
+How's your day going so far?
+Have you tried any new recipes lately?
+What's your favorite way to relax after work?
+Did you exercise this week?
+What's the last book you read?
+Have you visited any new places recently?
+What's your favorite type of music to listen to while working?
+What's your go-to lunch option during the workweek?
+How do you usually spend your weekends?
+Have you been to any interesting events or conferences lately?
+Did you talk to any friends or family members today?
+What's the weather like outside?
+Have you made any plans for your next vacation?
+What's your favorite way to stay active?
+Do you have a favorite podcast or YouTube channel?
+What was the highlight of your week?
+Have you discovered any new hobbies or interests recently?
