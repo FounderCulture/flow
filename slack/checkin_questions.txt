@@ -1085,10 +1085,8 @@ How can we better show appreciation for each other?
 What is a non-work detail you would like to learn about your colleagues?
 If you listen to music while working, what kind of music is it?
 What superpower would allow you to complete your work ten times faster?
-If you had to work full-time for a month while located in the last place you
-vacationed, could you do it?
-If you could only talk to one person for a whole week, and it had to be one of your
-colleagues, who would it be?
+If you had to work full-time for a month while located in the last place you vacationed, could you do it?
+If you could only talk to one person for a whole week, and it had to be one of your colleagues, who would it be?
 What are some songs or albums that you know all the words to?
 If you could be any non-human animal, which would it be and why?
 What celebrity or historical figure do you admire? Why?
@@ -1118,8 +1116,7 @@ As a kid, what did you want to be when you grew up?
 If you had millions of dollars, what would you do every day?
 How was your weekend?
 Using a percentage, how full is your plate right now?
-How are changes you've implemented affecting the overall strategy of your current
-project?
+How are changes you've implemented affecting the overall strategy of your current project?
 What work are you doing that wasn't planned? How does this affect your workload?
 What is working as expected? What is not?
 What concerns do you have about this project?
@@ -1127,12 +1124,10 @@ How do you know you've had a productive day?
 How do you plan out your week?
 How do you like to organize your day?
 What percentage of your time do you spend in meetings vs. doing deep work?
-What do you think are the key skills for your role? How would you rate yourself for
-each of them?
+What do you think are the key skills for your role? How would you rate yourself for each of them?
 What behaviors do you bring to your work and the team that have a positive impact?
 What is a recent situation you wish you'd handled differently?
-What specific training do you feel would enhance your job performance and
-satisfaction?
+What specific training do you feel would enhance your job performance and satisfaction?
 How have you seen your performance improve?
 What steps have you taken to improve your performance?
 How can I help keep you accountable for achieving goals and results?
@@ -1166,8 +1161,7 @@ Are there any obstacles I can remove for you?
 If you could spend one workday doing whatever you wanted, what would it be?
 Have any of your goals changed since the last time we talked about them?
 What work are you doing here that is most in line with your long term goals?
-What are three long term professional goals that you have? Why are these
-important?
+What are three long term professional goals that you have? Why are these important?
 What are some habits you'd like to get rid of?
 What are some habits you'd like to develop?
 What would you like to achieve by the end of the year?
@@ -1189,8 +1183,7 @@ Do you feel we’re helping you advance your career at a pace you would like?
 What’s something you want to try that you haven’t had the time or resources to do?
 Is your current role helping you grow in your career at the pace you want?
 What efforts would you like to be most recognized for?
-What about this goal is important to you and what will be different when you achieve
-the goal?
+What about this goal is important to you and what will be different when you achieve the goal?
 How long is your daily commute?
 Do you feel like you have to prioritize your job over your personal life?
 How many hours do you sleep on an average work night?
@@ -1207,13 +1200,11 @@ What are some personal goals this year?
 What drives you? What motivates you to come to work each day?
 What did you do for fun in the past that you haven't had as much time for lately?
 What do you like to do in your free time? What are your hobbies?
-What's one thing we could change about work for you that would improve your
-personal life?
+What's one thing we could change about work for you that would improve your personal life?
 What adjustments can we make that would improve your well-being?
 What was one of your funniest moments at work?
 How are you planning to balance work and personal life this year?
-If you could invent an app that would help our organization in any way you want,
-what would your app do?
+If you could invent an app that would help our organization in any way you want, what would your app do?
 Have you been disappointed with a decision made by the company in the past year?
 How can we make our company more inclusive and diverse?
 What do you think is the biggest risk for our company?
@@ -1221,17 +1212,14 @@ What would you change about our product?
 What are other teams not doing that you wish they would do?
 What are other teams working on that seem unimportant or counterproductive?
 How do you feel about the priorities of the teams you're dependent on?
-What do you think about the relationship between our team and other teams at the
-company?
+What do you think about the relationship between our team and other teams at the company?
 What's it like to work with other parts of the company?
 How have you been getting along with other teams within our department?
-Do you think we all work well together? What can we do to make us more
-synergistic?
+Do you think we all work well together? What can we do to make us more synergistic?
 What is a difficult but useful conversation that you think could be had in our team
 that we are not having?
 What's something we can/should start doing as a team?
-Do you think our team activities are inclusive? How can we make them more
-inclusive?
+Do you think our team activities are inclusive? How can we make them more inclusive?
 What is a team building activity that we could do?
 Is there anything we can do to improve team dynamics?
 Are there people on the team that you think you could get along better with?
@@ -1252,8 +1240,7 @@ What are your favorite parts about our culture?
 Are there any aspects of our culture you wish you could change?
 Do you think our company is loyal to our employees? Why or why not?
 If you were CEO, what's the first thing you'd change?
-What's one thing we'd be "crazy" not to do in the next quarter to improve our
-product?
+What's one thing we'd be "crazy" not to do in the next quarter to improve our product?
 What is the company not doing today that we should do to better compete?
 Do you feel that important conversations happen publicly?
 How well-informed do you feel about what's going on in the rest of the organization?
@@ -1280,15 +1267,13 @@ Do you struggle to get the information you need to make good decisions at work?
 Does your team provide you support whenever needed?
 Is your team an inspiration for you to do your best at work?
 Will you still be working here at this organization in 2 years?
-Do you believe there is an opportunity for individual career growth and development
-within the company?
+Do you believe there is an opportunity for individual career growth and development within the company?
 Are the strategic objectives of the organization clearly communicated?
 What would need to happen in the next week to give you great satisfaction?
 What are the things you've done at this company that you're proudest of?
 Do you feel that your work is appreciated?
 Who are you friends with at work?
-What work could we delegate so you can take on new, more challenging
-responsibilities?
+What work could we delegate so you can take on new, more challenging responsibilities?
 What work could be shifted off your plate?
 Are you ready to take on new responsibilities?
 Do you feel overworked, underworked, or just right?
@@ -1310,7 +1295,7 @@ How do you feel about your current workload?
 Do you have any worries related to your work, role or company? How can I help?
 What do you feel is your greatest accomplishment here?
 What were the top takeaways of this meeting? What are our next steps?
-Was this meeting helpful?
+Is this meeting helpful?
 What was the most useful part of our conversation today?
 What is the most valuable part of a meeting for you?
 Are there any meetings that could be shorter or cut altogether?
@@ -1322,16 +1307,13 @@ Is there an area/project/skill where you'd like to get more feedback?
 What's one thing you think you should do more of?
 What is the best feedback you've gotten in the last 90 days?
 Do you feel like I acknowledge/recognize the positive work that you do?
-Do you feel that I represent the team well to the rest of the company? What would
-you change?
+Do you feel that I represent the team well to the rest of the company? What would you change?
 If you were in my shoes, what would you change with the team?
-What's one thing that you think I don't want to hear but that would be good for me to
-hear?
+What's one thing that you think I don't want to hear but that would be good for me to hear?
 Is there anything I could do to invest more in your growth?
 Would you like more or less direction from me?
 Is any part of your job unclear or confusing?
-When have you felt stressed or overwhelmed in the past month? What can I do to
-prevent that?
+When have you felt stressed or overwhelmed in the past month? What can I do to prevent that?
 Any surprises since you've joined, good or bad, that I should know about?
 How do I know when you're in a bad mood or annoyed?
 What's your preferred method of communication?
@@ -1351,23 +1333,19 @@ What can I help you with between now and the next time we meet?
 What feedback do you have for me?
 What could I do as a manager to make your work easier?
 If you were managing the team, what would you do differently?
-Do your peers share their feedback with you? What constructive feedback did you
-receive from them?
+Do your peers share their feedback with you? What constructive feedback did you receive from them?
 What can I do to build our team's reputation in the company?
 How do you prefer to receive feedback?
-How can we encourage more collaboration between teams and departments with the
-tools you use most?
+How can we encourage more collaboration between teams and departments with the tools you use most?
 Do we provide enough training on our tools and resources?
 What are the limitations of the current tools and platforms we use?
 Which tools or platforms do you wish we used?
-Are you using any free trials/subscriptions our organization doesn't provide to do your
-job better? If so, which ones?
+Are you using any free trials/subscriptions our organization doesn't provide to do your job better? If so, which ones?
 How could the systems, tools, and resources we use be better leveraged?
 Do you feel welcome using the company's community and collaboration tools?
 Are all the company's tools and resources accessible for you?
 Do you know how to use all the tools and resources available to you?
-What could be improved in your environment to produce high-quality work more
-efficiently?
+What could be improved in your environment to produce high-quality work more efficiently?
 Is your workspace comfortable and supportive of your health?
 What is your preferred work environment?
 What technology could improve your workspace?
@@ -1377,20 +1355,16 @@ What resources and tools help you the most?
 What resources and tools could help you perform your job better?
 Do you have access to all the resources and information you need?
 Are there any tools and/or resources that you rarely use and can get rid of?
-When you have a creative idea or epiphany while working from home, what do you
-do with it?
+When you have a creative idea or epiphany while working from home, what do you do with it?
 Do you feel like you could go to anyone asking for help while working remotely?
-Do you feel you have opportunities for "water cooler" type discussions with the team
-to help you spur on ideas?
+Do you feel you have opportunities for "water cooler" type discussions with the team to help you spur on ideas?
 How well do you feel you know your remote coworkers?
 Do you think decision making drags out for too long because of remote work?
 Do you think our decision-making process includes those who work remotely well?
 Do you feel the company supports remote staff effectively? How could we improve?
 What do you do to recharge each day?
-What helps you feel connected to others and counteract the potential loneliness of
-working remotely?
-How long have you been working remotely? What were the most challenging and
-surprising things when you first started?
+What helps you feel connected to others and counteract the potential loneliness of working remotely?
+How long have you been working remotely? What were the most challenging and surprising things when you first started?
 What's your favorite part about working remotely?
 How challenging is it for you to stay focused when working from home?
 Do you ever feel lonely or isolated at work?
@@ -1401,12 +1375,9 @@ What can I or other people in our company do to make remote work easier for you?
 How are the new remote work tools we're using working for you?
 What do you like and dislike about working from home?
 What’s the biggest challenge that you face while working from home?
-On a scale of 1-10, what is the likelihood of your latest idea succeeding? What would it
-take to make it a ten?
+On a scale of 1-10, what is the likelihood of your latest idea succeeding? What would it take to make it a ten?
 What's the worst-case scenario you're worried about?
 What could be your first step in implementing your latest idea?
-What do you need to develop your latest idea further so that it's ready to discuss with the
-broader team? How can I help?
+What do you need to develop your latest idea further so that it's ready to discuss with the broader team? How can I help?
 What are your options for handling your current challenges?
 Are there any new ideas you'd like to discuss with me/the team?
-
