@@ -83,6 +83,37 @@ class CheckinHandler(BaseHandler):
             f'I have deleted all old questions and inserted [{len(db_results)}] questions from default lists.'
         )
 
+    def update_checkin_questions(self):
+        checkin_questions_db = get_checkin_questions_db_singleton()
+
+        # Load new checkin questions from the files
+        new_checkin_questions = load_checkin_questions(
+            '~/projects/smartcontext/flow/slack/checkin_questions.txt')
+        new_quick_checkin_questions = load_checkin_questions(
+            '~/projects/smartcontext/flow/slack/quick_checkin_questions.txt')
+
+        # Insert new checkin questions into the database
+        for q in new_checkin_questions:
+            question = q.lower()
+            CheckinQuery = Query()
+            db_results = checkin_questions_db.upsert(
+                {
+                    'question': question,
+                    'question_type': 'normal',
+                }, CheckinQuery.question == question)
+
+        # Insert new quick checkin questions into the database
+        for q in new_quick_checkin_questions:
+            question = q.lower()
+            CheckinQuery = Query()
+            db_results = checkin_questions_db.upsert(
+                {
+                    'question': question,
+                    'question_type': 'quick',
+                }, CheckinQuery.question == question)
+
+        self._say("Checkin questions have been updated!")
+
     def add_checkin_question(self, params, question_type):
         question = ' '.join(params)
         # .lower()
@@ -240,6 +271,8 @@ class CheckinHandler(BaseHandler):
                 else:
                     question_type = 'quick'
                 self._start_checkin_thread(self._say, question_type)
+            elif params[0] == 'update':
+                self.update_checkin_questions()
             elif params[0] == 'topic':
                 if len(params) < 2:
                     self._say(
