@@ -84,6 +84,7 @@ class CheckinHandler(BaseHandler):
         )
 
     def update_checkin_questions(self):
+        self._say("Checkin questions updating...")
         checkin_questions_db = get_checkin_questions_db_singleton()
 
         # Load new checkin questions from the files
@@ -271,8 +272,6 @@ class CheckinHandler(BaseHandler):
                 else:
                     question_type = 'quick'
                 self._start_checkin_thread(self._say, question_type)
-            elif params[0] == 'update':
-                self.update_checkin_questions()
             elif params[0] == 'topic':
                 if len(params) < 2:
                     self._say(
@@ -290,6 +289,8 @@ class CheckinHandler(BaseHandler):
                                   'The operation is not reversible.')
                         return
                     self._reset_database()
+                elif sub_cmd == 'update':
+                    self.update_checkin_questions()
                 elif sub_cmd == 'add':
                     self.add_checkin_question(params, 'normal')
                 elif sub_cmd == 'add_quick':
