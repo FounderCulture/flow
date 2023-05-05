@@ -84,7 +84,8 @@ class CheckinHandler(BaseHandler):
         )
 
     def update_checkin_questions(self):
-        self._say("Checkin questions updating...")
+        self._say(
+            "Checkin questions updating... This will take around 10-20 seconds.")
         checkin_questions_db = get_checkin_questions_db_singleton()
 
         # Load new checkin questions from the files
