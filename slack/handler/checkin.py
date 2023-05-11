@@ -230,7 +230,6 @@ class CheckinHandler(BaseHandler):
 
     def answer_checkin_question(self, params):
         checkin_question = self._thread_info['checkin_question']
-        # Update the checkin question database.
         user = _normalize_user(params.pop(0))
         checkin_answer = ' '.join(params)
 
@@ -240,18 +239,21 @@ class CheckinHandler(BaseHandler):
                 _, s3_url = upload_slack_file_to_s3(file, self._logger)
                 checkin_answer += f' | <{s3_url}|[attachment {i}]>'
 
+        # Check if user has already been recorded for this question
+        checkin_questions_db = get_checkin_questions_db_singleton()
+        CheckinQuery = Query()
+        question_record = checkin_questions_db.get(
+            (CheckinQuery.question == checkin_question) & (CheckinQuery.question_type == 'normal'))
+
+        if question_record:
+            recorded_users = question_record.get('recorded_users', [])
+            if user not in recorded_users:
+                recorded_users.append(user)
+                checkin_questions_db.update({'recorded_users': recorded_users}, doc_ids=[
+                                            question_record.doc_id])
+
         db_update_result = update_user_checkin_question(
             user, checkin_question, checkin_answer)
-        self._logger.info(f'Updated db_update_result: {db_update_result}')
-        self._thread_react('flow')
-        self._thread_say(
-            f'Thank you for answering the checkin questions! I have saved the following entry for `{user}`:\n'
-            '========================\n'
-            f'*Q: {checkin_question}*\n'
-            f'A: {checkin_answer}\n'
-            '======================\n'
-            f'If you want to check all answers for `{user}`. Please type `@Flow checkin show {user}` '
-            'as a channel message.')
 
     def show_all_user(self, params):
         user_profile = get_user_profile_db_singleton()
@@ -332,7 +334,7 @@ class CheckinHandler(BaseHandler):
 
     def _generate_random_topic_thread(self, say, topic_name):
 
-        openai.api_key = os.environ["OPEN_AI_KEY"]
+        openai.api_key = os.environ["OPENAI_API_KEY"]
 
         picked_question = openai.ChatCompletion.create(
             model="gpt-4",
@@ -359,13 +361,13 @@ class CheckinHandler(BaseHandler):
     _Keep the check-in to less than 10% of the overall meeting length!_""")
 
         # adds new topic question
-        checkin_questions_db = get_checkin_questions_db_singleton()
-        CheckinQuery = Query()
-        db_results = checkin_questions_db.upsert(
-            {
-                'question': picked_question,
-                'question_type': 'normal',
-            }, CheckinQuery.quesion == 'normal')
+        # checkin_questions_db = get_checkin_questions_db_singleton()
+        # CheckinQuery = Query()
+        # db_results = checkin_questions_db.upsert(
+        #    {
+        #        'question': picked_question,
+        #        'question_type': 'normal',
+        #    }, CheckinQuery.quesion == 'normal')
 
         # saves answer
         self._thread_info.update({
