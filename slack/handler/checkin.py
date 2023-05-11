@@ -240,7 +240,7 @@ class CheckinHandler(BaseHandler):
                 _, s3_url = upload_slack_file_to_s3(file, self._logger)
                 checkin_answer += f' | <{s3_url}|[attachment {i}]>'
 
-        # Add the logic to record users who have answered the checkin question
+        # Access the database
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
         db_results = checkin_questions_db.get(
@@ -248,10 +248,12 @@ class CheckinHandler(BaseHandler):
                 CheckinQuery.question_type == self._thread_info['state'])
         )
 
-        if db_results is not None:
-            recorded_users = db_results.get('recorded_users', [])
-            if user not in recorded_users:
-                recorded_users.append(user)
+        # Check if the user has already been recorded
+        if db_results:
+            recorded_users = db_results.get('recorded_users', '')
+            if user not in recorded_users.split():
+                recorded_users += f' {user}'
+                # Update the database
                 checkin_questions_db.update({'recorded_users': recorded_users},
                                             (CheckinQuery.question == checkin_question) & (
                                                 CheckinQuery.question_type == self._thread_info['state'])
