@@ -230,6 +230,7 @@ class CheckinHandler(BaseHandler):
 
     def answer_checkin_question(self, params):
         checkin_question = self._thread_info['checkin_question']
+        # Update the checkin question database.
         user = _normalize_user(params.pop(0))
         checkin_answer = ' '.join(params)
 
@@ -239,21 +240,39 @@ class CheckinHandler(BaseHandler):
                 _, s3_url = upload_slack_file_to_s3(file, self._logger)
                 checkin_answer += f' | <{s3_url}|[attachment {i}]>'
 
-        # Check if user has already been recorded for this question
         checkin_questions_db = get_checkin_questions_db_singleton()
         CheckinQuery = Query()
-        question_record = checkin_questions_db.get(
-            (CheckinQuery.question == checkin_question) & (CheckinQuery.question_type == 'normal'))
+        db_results = checkin_questions_db.get(
+            (CheckinQuery.question == checkin_question) & (
+                CheckinQuery.question_type == self._thread_info['state'])
+        )
 
-        if question_record:
-            recorded_users = question_record.get('recorded_users', [])
-            if user not in recorded_users:
-                recorded_users.append(user)
-                checkin_questions_db.update({'recorded_users': recorded_users}, doc_ids=[
-                                            question_record.doc_id])
+        if db_results is None:
+            self._say(
+                f'Cannot find the checkin question `{checkin_question}` in the database.')
+            return
+
+        # Record user's answer
+        recorded_users = db_results.get('recorded_users', [])
+        if user not in recorded_users:
+            recorded_users.append(user)
+            checkin_questions_db.update({'recorded_users': recorded_users},
+                                        (CheckinQuery.question == checkin_question) & (
+                                            CheckinQuery.question_type == self._thread_info['state'])
+                                        )
 
         db_update_result = update_user_checkin_question(
             user, checkin_question, checkin_answer)
+        self._logger.info(f'Updated db_update_result: {db_update_result}')
+        self._thread_react('flow')
+        self._thread_say(
+            f'Thank you for answering the checkin questions! I have saved the following entry for `{user}`:\n'
+            '========================\n'
+            f'*Q: {checkin_question}*\n'
+            f'A: {checkin_answer}\n'
+            '======================\n'
+            f'If you want to check all answers for `{user}`. Please type `@Flow checkin show {user}` '
+            'as a channel message.')
 
     def show_all_user(self, params):
         user_profile = get_user_profile_db_singleton()
