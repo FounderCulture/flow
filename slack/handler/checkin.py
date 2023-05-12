@@ -250,6 +250,7 @@ class CheckinHandler(BaseHandler):
 
         # Check if the user has already been recorded
         if db_results:
+            self._logger.info(f'Database Results: {db_results}')
             recorded_users = db_results.get('recorded_users', '')
             if user not in recorded_users.split():
                 recorded_users += f' {user}'
@@ -258,6 +259,9 @@ class CheckinHandler(BaseHandler):
                                             (CheckinQuery.question == checkin_question) & (
                                                 CheckinQuery.question_type == self._thread_info['state'])
                                             )
+                self._logger.info(f'Updated Recorded Users: {recorded_users}')
+            else:
+                self._logger.info(f'User: {user} is already recorded')
 
         db_update_result = update_user_checkin_question(
             user, checkin_question, checkin_answer)
